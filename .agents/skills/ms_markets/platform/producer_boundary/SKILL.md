@@ -178,6 +178,16 @@ runs = recipes.run_portfolios(
 - A node Job run is a new process. Every table is a top-level class statement
   (ADR 0066), and a node reads another node's result from its table only.
 - `node_job` is refused on a local runtime: develop and test without it.
+- Run logs of a hosted portfolio run, with or without `node_job`, appear only once the
+  MetaTables API holds `reader` on the producer's branch. Until then its logs answer
+  `access_required`, though the runs succeed. It is a person's step, once per
+  Environment, and no workflow entry declares it. Tell the user, and follow MetaTables'
+  `metatables-time-index-table-updates` skill, "Run logs need one policy on the
+  application's branch".
+- When the platform stops a Job run, MetaTables ends the run's update as failed and
+  closes its invocation. Never catch `SystemExit` or `BaseException` around
+  `run_portfolios` or inside an updater, and start Jobs with `execution_path`, not a
+  shell command.
 
 `PortfolioWeights.run()` and `PortfolioValues.run()` publish what the ledger holds and
 run nothing; the recipes are the way to run a portfolio.

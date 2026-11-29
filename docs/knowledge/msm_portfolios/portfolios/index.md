@@ -769,6 +769,24 @@ if __name__ == "__main__":
 computed signal it publishes has the same manager as the Job that created it
 (`branch:<uid>`, ADR 0060).
 
+Run logs and stopped runs, for every portfolio run in a hosted Job, with or without
+`node_job` (MetaTables 0.1.89):
+
+- **Run logs need one policy on the producer's branch.** The hosted MetaTables API reads
+  a run's Job logs as its own workload User. Until it holds `reader` on the producer's
+  branch, the runs still succeed, but their logs answer `access_required` and MetaTables'
+  Admin shows none. A person who decides who has access to that branch attaches it, once
+  per Environment. The producer's workflow file cannot declare it. MetaTables'
+  `metatables-time-index-table-updates` skill, "Run logs need one policy on the
+  application's branch", shows how.
+- **A stopped run ends itself.** When the platform stops a Job run (a cancel, its
+  maximum runtime, a node eviction), MetaTables ends the run's update as failed and
+  closes its invocation. For that to work:
+  - do not catch `SystemExit` or `BaseException` around `run_portfolios` or inside an
+    updater;
+  - start each Job with `execution_path`, as above, not a shell command, which does
+    not pass the stop signal on.
+
 `PortfolioWeights.run()` and `PortfolioValues.run()` publish what the ledger holds
 and run nothing. `PortfolioValues.run()` answers `portfolio_weights`,
 `portfolio_values` (the values' `SeriesPublication`, `None` when nothing was new)

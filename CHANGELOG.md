@@ -7,6 +7,25 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+### Changed
+
+- **Requires `mainsequence-metatable` 0.1.89** (`mainsequence-metatable>=0.1.89,<0.2`), the
+  first release whose runner ends a run's update and invocation when the platform stops the
+  Job run (a cancel, its maximum runtime, a node eviction; MetaTables#175). Before, the
+  update stayed held, and every later run of it waited 30 minutes and failed. `uv.lock` and
+  `requirements.txt` select 0.1.90, the latest, which changes only documentation. The
+  vendored MetaTables skills are copied from it.
+
+### Documentation
+
+- **Run logs and stopped runs of a hosted portfolio run.** The portfolio guide and the
+  producer boundary skill now say two things. The MetaTables API shows a run's logs only
+  once it holds `reader` on the producer's branch: a person's step, once per Environment,
+  that no workflow entry declares. And a producer must not catch `SystemExit` or
+  `BaseException` around a run, and starts its Jobs with `execution_path`, not a shell
+  command. The Markets API's own Jobs run no updaters, so its Environments need no such
+  policy.
+
 ## [6.4.1] - 2026-11-28
 
 Patch release 6.4.1. Documentation only: how a Markets API request and its client calls join
