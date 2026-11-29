@@ -110,6 +110,11 @@ except UpdatersFailedError as failure:
 - `run_updaters` raises `UpdatersFailedError` after everything that could run has
   run. Let it fail the Job, and read `outcomes` for each producer's `state`:
   `succeeded`, `failed`, `blocked`, `skipped` or `not_run`.
+- When the platform stops the Job run (a cancel, its maximum runtime, a node
+  eviction), the run raises `SystemExit`, ends the producer it started as failed and
+  exits. Never catch `SystemExit` or `BaseException` around a run or inside
+  `update()`, and do not start the Job's script under a shell command: the shell does
+  not pass the signal on, and the producer stays held for every later run.
 - One run holds at most 500 graph nodes, counting producers and tables. Split a
   larger set into several calls.
 
@@ -258,6 +263,41 @@ actually exercised: pure frame logic, disposable storage, or a configured API.
 Do not claim a scheduling/release workflow from producer tests. If a published
 contract decision remains unknown, resolve that decision while continuing any
 independent authorized work.
+
+### Run logs need one policy on the application's branch
+
+The hosted MetaTables API reads a run's Job logs as its own workload User. It can read
+only the Job runs of a branch it holds `reader` on. Without that policy the runs
+themselves are unaffected, but `get_logs()` answers `availability: access_required`
+with no rows and the Admin shows no logs for them.
+
+Give it once per Environment, from the application's checkout on that Environment's
+branch, signed in as a person who decides who has access to the branch:
+
+```python
+from mainsequence.client import CodeRepositoryBranch, ResourceRelease
+from mainsequence.code_repository_context import get_code_repository_context
+from metatables import resolve_api_endpoint
+
+api = ResourceRelease.get_by_uid(resolve_api_endpoint().release_uid)
+branch = CodeRepositoryBranch.get_by_uid(get_code_repository_context().code_repository_branch_uid)
+held = branch.explain_access("code-repository-branches.read", principal_uid=api.workload_user_uid)
+if not held.allowed:
+    branch.attach_policy("reader", principal_type="user", principal_uid=api.workload_user_uid)
+```
+
+- `reader` lets the API's workload see this branch's files, Jobs, runs and logs and
+  call its releases. It is the person's decision: ask before attaching it.
+- It takes effect on the next read. Nothing is deployed, and the workflow file does
+  not change: an application cannot declare this for another repository's workload.
+- Run it again in each Environment the application is deployed to. Each Environment
+  has its own MetaTables API and its own branch of the application.
+- For a single Job, `viewer` on that Job is the smallest policy. With a node Job
+  (below), use `reader` on the branch: every producer's logs are in a node Job run.
+- Never attach a policy on another repository's branch to make its logs appear. That
+  is its owner's step.
+
+See [Run logs](https://potential-doodle-wn39mnm.pages.github.io/operations/run-logs/#the-api-reads-as-itself).
 
 To find what started a run, read its `trace_id`, the platform trace of the request, Job
 run or Agent turn that started it. Its `execution_uid` is the runner's id, shared by

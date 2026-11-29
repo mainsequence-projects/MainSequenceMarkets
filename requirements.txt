@@ -131,7 +131,7 @@ mainsequence==9.0.47
     # via
     #   mainsequence-metatable
     #   ms-markets
-mainsequence-metatable==0.1.88
+mainsequence-metatable==0.1.90
     # via ms-markets
 mako==1.3.12
     # via alembic

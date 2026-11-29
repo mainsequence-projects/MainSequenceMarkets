@@ -91,8 +91,10 @@ def test_package_metadata_requires_extracted_metatables_client() -> None:
     # and 0.1.85's API, which `metatables serve --local` runs, starts and ends a run without
     # the deployment-wide catalog lock, so the parallel nodes of a node Job run no longer
     # queue behind every data request (MetaTables#167), 0.1.86 is the first release that
-    # includes the platform's telemetry, and 0.1.88 the first that imports with mainsequence
-    # 9.0.47, which removed `reads_as_caller()` (MetaTables#172).
+    # includes the platform's telemetry, 0.1.88 the first that imports with mainsequence
+    # 9.0.47, which removed `reads_as_caller()` (MetaTables#172), and 0.1.89 the first whose
+    # runner ends a run's update and invocation when the platform stops the Job run
+    # (MetaTables#175).
     assert Version("0.1.47") not in requirement.specifier
     assert Version("0.1.50") not in requirement.specifier
     assert Version("0.1.56") not in requirement.specifier
@@ -116,7 +118,8 @@ def test_package_metadata_requires_extracted_metatables_client() -> None:
     assert Version("0.1.85") not in requirement.specifier
     assert Version("0.1.86") not in requirement.specifier
     assert Version("0.1.87") not in requirement.specifier
-    assert Version("0.1.88") in requirement.specifier
+    assert Version("0.1.88") not in requirement.specifier
+    assert Version("0.1.89") in requirement.specifier
     assert Version("0.1.99") in requirement.specifier
     assert Version("0.2.0") not in requirement.specifier
     assert all(specifier.operator != "==" for specifier in requirement.specifier)
