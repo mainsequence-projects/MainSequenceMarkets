@@ -7,6 +7,12 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+## [6.4.2] - 2026-11-29
+
+Patch release 6.4.2. ms-markets requires `mainsequence-metatable` 0.1.89, whose runner ends a
+stopped Job run's update and invocation, and locks 0.1.90. The portfolio guide and the
+producer boundary skill describe run logs and stopped runs. No code or schema changes.
+
 ### Changed
 
 - **Requires `mainsequence-metatable` 0.1.89** (`mainsequence-metatable>=0.1.89,<0.2`), the
