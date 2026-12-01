@@ -7,6 +7,12 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+## [6.4.3] - 2026-12-01
+
+Patch release 6.4.3. ms-markets requires `mainsequence` 9.0.49 and `mainsequence-metatable`
+0.1.92, and withdraws 6.4.2's advice to give the MetaTables API `reader` on a producer's
+branch. No code or schema changes.
+
 ### Changed
 
 - **Requires `mainsequence` 9.0.49 and `mainsequence-metatable` 0.1.92**
