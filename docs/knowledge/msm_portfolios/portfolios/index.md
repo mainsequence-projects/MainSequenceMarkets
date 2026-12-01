@@ -770,15 +770,16 @@ computed signal it publishes has the same manager as the Job that created it
 (`branch:<uid>`, ADR 0060).
 
 Run logs and stopped runs, for every portfolio run in a hosted Job, with or without
-`node_job` (MetaTables 0.1.89):
+`node_job` (MetaTables 0.1.92):
 
-- **Run logs need one policy on the producer's branch.** The hosted MetaTables API reads
-  a run's Job logs as its own workload User. Until it holds `reader` on the producer's
-  branch, the runs still succeed, but their logs answer `access_required` and MetaTables'
-  Admin shows none. A person who decides who has access to that branch attaches it, once
-  per Environment. The producer's workflow file cannot declare it. MetaTables'
-  `metatables-time-index-table-updates` skill, "Run logs need one policy on the
-  application's branch", shows how.
+- **Run logs are read with the reader's own access.** `get_logs()` and MetaTables'
+  Admin take a hosted run's lines from the platform as the person or workload that
+  reads them. A reader without `viewer` on the run's Job, or `reader` on the producer's
+  branch, gets `access_required` and no lines; the run itself is not affected. The
+  producer's owners give that access to people in the platform. Never give the
+  MetaTables API, or any MetaTables workload, a policy on the producer's branch, Jobs or
+  releases. ms-markets 6.4.2 said to attach `reader` for the MetaTables API on the
+  producer's branch: that was wrong, and if it was done, detach it.
 - **A stopped run ends itself.** When the platform stops a Job run (a cancel, its
   maximum runtime, a node eviction), MetaTables ends the run's update as failed and
   closes its invocation. For that to work:
@@ -786,6 +787,18 @@ Run logs and stopped runs, for every portfolio run in a hosted Job, with or with
     updater;
   - start each Job with `execution_path`, as above, not a shell command, which does
     not pass the stop signal on.
+- **With `node_job`, cancel the Job run that called `run_portfolios`.** Cancelling it
+  stops the node Job runs it started, ends their updates as failed and closes the
+  invocation; the `runner` policy above lets it stop them. Cancel that run, not each
+  node. When it stops for another reason (maximum runtime, eviction, memory), the nodes
+  it started finish and the invocation stays open: close it with
+  `TableUpdateRun.close_invocation(invocation_uid)` once no node is running.
+- **A killed run holds its updaters until the next run frees them.** A run killed
+  without reporting its end (memory exhaustion, a lost node) leaves its updaters held.
+  The next run that needs them asks the platform whether the holder's Job run is alive,
+  and ends it as failed if it is not. A holder in the same Job needs nothing declared.
+  When two of the producer's Jobs run the same updaters, the workflow file gives each
+  `viewer` on the other.
 
 `PortfolioWeights.run()` and `PortfolioValues.run()` publish what the ledger holds
 and run nothing. `PortfolioValues.run()` answers `portfolio_weights`,

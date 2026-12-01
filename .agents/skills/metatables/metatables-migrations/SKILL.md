@@ -120,16 +120,6 @@ migrations. Read [Migrate in the deployment workflow](https://potential-doodle-w
    tables, add a namespace to those tables; see
    [Namespaces of a table](#namespaces-of-a-table).
 
-6. **When the application runs updaters, give the MetaTables API `reader` on the
-   application's branch.** The hosted API reads a run's Job logs as its own workload
-   User. Without this policy the runs succeed, but their logs answer
-   `access_required` and the Admin shows none. This is a person's action in the
-   platform, once per Environment, and no workflow entry declares it: follow "Run logs
-   need one policy on the application's branch" in the
-   [updates skill](../metatables-time-index-table-updates/SKILL.md). Tell the user
-   this step; with their explicit go-ahead you may run it from their session against
-   the target Environment. Never attach it on another repository's branch.
-
 Rules:
 
 - Hosted runtimes are migrated only by that Job. Do not run `migrations upgrade`

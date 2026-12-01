@@ -35,8 +35,9 @@ def test_package_metadata_enforces_sdk_9_floor_without_exact_patch_pin() -> None
     # 0.1.60 and later need 9.0.31, the first SDK whose `Agent` parses platform Agent reads,
     # 9.0.43 is the first release that includes the platform's telemetry, 9.0.45 the first
     # whose `ResourceRelease.call` makes a call the client sends itself a span in the caller's
-    # trace, and 9.0.47 the first whose directory reads take `as_caller=True`, which replaces
-    # the removed `reads_as_caller()`.
+    # trace, 9.0.47 the first whose directory reads take `as_caller=True`, which replaces
+    # the removed `reads_as_caller()`, and 9.0.49 the first MetaTables 0.1.92 accepts: it
+    # has `JobRun.abort_by_uid()`, which stops a cancelled run's node Job runs.
     assert Version("9.0.25") not in requirement.specifier
     assert Version("9.0.26") not in requirement.specifier
     assert Version("9.0.28") not in requirement.specifier
@@ -46,7 +47,9 @@ def test_package_metadata_enforces_sdk_9_floor_without_exact_patch_pin() -> None
     assert Version("9.0.42") not in requirement.specifier
     assert Version("9.0.44") not in requirement.specifier
     assert Version("9.0.46") not in requirement.specifier
-    assert Version("9.0.47") in requirement.specifier
+    assert Version("9.0.47") not in requirement.specifier
+    assert Version("9.0.48") not in requirement.specifier
+    assert Version("9.0.49") in requirement.specifier
     assert Version("9.99.0") in requirement.specifier
     assert Version("10.0.0") not in requirement.specifier
     assert all(specifier.operator != "==" for specifier in requirement.specifier)
@@ -92,9 +95,11 @@ def test_package_metadata_requires_extracted_metatables_client() -> None:
     # the deployment-wide catalog lock, so the parallel nodes of a node Job run no longer
     # queue behind every data request (MetaTables#167), 0.1.86 is the first release that
     # includes the platform's telemetry, 0.1.88 the first that imports with mainsequence
-    # 9.0.47, which removed `reads_as_caller()` (MetaTables#172), and 0.1.89 the first whose
+    # 9.0.47, which removed `reads_as_caller()` (MetaTables#172), 0.1.89 the first whose
     # runner ends a run's update and invocation when the platform stops the Job run
-    # (MetaTables#175).
+    # (MetaTables#175), 0.1.91 the first that reads a hosted run's logs with the reader's own
+    # access, and 0.1.92 the first whose cancelled orchestrator stops its
+    # node Job runs and whose waiting run ends a holder whose Job run is over.
     assert Version("0.1.47") not in requirement.specifier
     assert Version("0.1.50") not in requirement.specifier
     assert Version("0.1.56") not in requirement.specifier
@@ -119,7 +124,10 @@ def test_package_metadata_requires_extracted_metatables_client() -> None:
     assert Version("0.1.86") not in requirement.specifier
     assert Version("0.1.87") not in requirement.specifier
     assert Version("0.1.88") not in requirement.specifier
-    assert Version("0.1.89") in requirement.specifier
+    assert Version("0.1.89") not in requirement.specifier
+    assert Version("0.1.90") not in requirement.specifier
+    assert Version("0.1.91") not in requirement.specifier
+    assert Version("0.1.92") in requirement.specifier
     assert Version("0.1.99") in requirement.specifier
     assert Version("0.2.0") not in requirement.specifier
     assert all(specifier.operator != "==" for specifier in requirement.specifier)

@@ -178,16 +178,24 @@ runs = recipes.run_portfolios(
 - A node Job run is a new process. Every table is a top-level class statement
   (ADR 0066), and a node reads another node's result from its table only.
 - `node_job` is refused on a local runtime: develop and test without it.
-- Run logs of a hosted portfolio run, with or without `node_job`, appear only once the
-  MetaTables API holds `reader` on the producer's branch. Until then its logs answer
-  `access_required`, though the runs succeed. It is a person's step, once per
-  Environment, and no workflow entry declares it. Tell the user, and follow MetaTables'
-  `metatables-time-index-table-updates` skill, "Run logs need one policy on the
-  application's branch".
+- A hosted portfolio run's logs, with or without `node_job`, are read from the platform
+  with the reader's own access. A reader without `viewer` on the run's Job or `reader`
+  on the producer's branch gets `access_required`; the run is not affected. Never give
+  the MetaTables API, or any MetaTables workload, a policy on the producer's branch,
+  Jobs or releases. ms-markets 6.4.2 said to give the API `reader` on the branch: that
+  was wrong, and if it was done, detach it.
 - When the platform stops a Job run, MetaTables ends the run's update as failed and
   closes its invocation. Never catch `SystemExit` or `BaseException` around
   `run_portfolios` or inside an updater, and start Jobs with `execution_path`, not a
   shell command.
+- With `node_job`, stop a run by cancelling the Job run that called `run_portfolios`:
+  it stops its node Job runs and closes the invocation. Stopped another way, its nodes
+  finish and the invocation stays open; close it with
+  `TableUpdateRun.close_invocation(invocation_uid)` once no node is running.
+- A run killed without reporting its end holds its updaters until the next run frees
+  them. When two of the producer's Jobs run the same updaters, the workflow file gives
+  each `viewer` on the other. MetaTables' `metatables-time-index-table-updates` skill
+  has the details.
 
 `PortfolioWeights.run()` and `PortfolioValues.run()` publish what the ledger holds and
 run nothing; the recipes are the way to run a portfolio.

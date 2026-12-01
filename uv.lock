@@ -801,7 +801,7 @@ wheels = [
 
 [[package]]
 name = "mainsequence"
-version = "9.0.47"
+version = "9.0.49"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -824,9 +824,9 @@ dependencies = [
     { name = "typer" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9c/96/da8650a550abf684b3fb67e6d8e65864d3c286e8350b6402adf93d47db83/mainsequence-9.0.47.tar.gz", hash = "sha256:56a23f05606810e32100a9df8c334bd0789ea334bc3274077a4cc3718d455ea1", size = 456387, upload-time = "2026-11-28T09:10:27.294Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/95/cd75091c58a3005d7fb0b9ab8088b35db596dbb4de8c7427fffdaf5acb37/mainsequence-9.0.49.tar.gz", hash = "sha256:1dd2eb92c6e17f2147ee73ccfacc9b9d4de470471447e493d306c4053c154568", size = 458561, upload-time = "2026-12-01T14:20:10.657Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/45/fa015755559cf0ca3b0428f39e0e4ed02aa038838c425f91dafd245e0595/mainsequence-9.0.47-py3-none-any.whl", hash = "sha256:9e669597c125ab92f8362c0a0cbf50821b5846edfe84ed589fd3a93314699362", size = 357082, upload-time = "2026-11-28T09:10:25.689Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/65/077f28fd96e967d3425a56391da96902a00eaaa479ff395f11327b9e4df9/mainsequence-9.0.49-py3-none-any.whl", hash = "sha256:8c9dbb2532efa10862a75bef35bc905b13c24645485250ef52a0a936b7002ad8", size = 359046, upload-time = "2026-12-01T14:20:08.584Z" },
 ]
 
 [package.optional-dependencies]
@@ -836,7 +836,7 @@ mcp = [
 
 [[package]]
 name = "mainsequence-metatable"
-version = "0.1.90"
+version = "0.1.92"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -869,9 +869,9 @@ dependencies = [
     { name = "urllib3" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8d/de/3f13eec2230874ae7fb2ddc71c431aa655473e48d4b4e8c4e9942a25d5c5/mainsequence_metatable-0.1.90.tar.gz", hash = "sha256:3ac1f21637b78f9961eb16e2d669d3923ed894f1326b05dc604291af9a4470c7", size = 1609459, upload-time = "2026-11-29T21:59:07.809Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/65/03/793ef5ac512a01c2e65372d5bec9d04944a1974268dc7c769569151b99cd/mainsequence_metatable-0.1.92.tar.gz", hash = "sha256:ce38c3ac3fe9473e7ea245c48e5320b629eb6cd7cfc37d6cd5d3b45ae5990a1c", size = 1625768, upload-time = "2026-12-01T15:16:00.423Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/e9/9546023c56c1c6323ea0319cdf4a57f4b50b4506bb99fe85f8c7660ac363/mainsequence_metatable-0.1.90-py3-none-any.whl", hash = "sha256:6ff948eb6cb999b4cc4b4f52c13de4b5c4c80a8e540b24cb9eee0482a2bcd982", size = 788808, upload-time = "2026-11-29T21:59:06.109Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/9c/5eedf5cfb9fd0486e7ff65fc60801ab6fa1c7ab8c82e20a87c0d10e5b399/mainsequence_metatable-0.1.92-py3-none-any.whl", hash = "sha256:3b3c14046acc12cedaf1297c531a2e88999021fcb711bee7b3796aed4e79dd80", size = 794206, upload-time = "2026-12-01T15:15:58.387Z" },
 ]
 
 [[package]]
@@ -1204,7 +1204,7 @@ wheels = [
 
 [[package]]
 name = "ms-markets"
-version = "6.4.2"
+version = "6.4.3"
 source = { editable = "." }
 dependencies = [
     { name = "alembic" },
@@ -1281,8 +1281,8 @@ requires-dist = [
     { name = "fastapi", marker = "extra == 'dev'", specifier = ">=0.136.3" },
     { name = "fastapi", marker = "extra == 'public-api'", specifier = ">=0.136.3" },
     { name = "joblib", marker = "extra == 'portfolios'" },
-    { name = "mainsequence", specifier = ">=9.0.47,<10" },
-    { name = "mainsequence-metatable", specifier = ">=0.1.89,<0.2" },
+    { name = "mainsequence", specifier = ">=9.0.49,<10" },
+    { name = "mainsequence-metatable", specifier = ">=0.1.92,<0.2" },
     { name = "matplotlib", marker = "extra == 'pricing'" },
     { name = "mkdocs", marker = "extra == 'dev'", specifier = ">=1.6" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6" },
