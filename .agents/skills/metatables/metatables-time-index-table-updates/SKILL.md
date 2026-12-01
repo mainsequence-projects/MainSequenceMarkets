@@ -114,7 +114,26 @@ except UpdatersFailedError as failure:
   eviction), the run raises `SystemExit`, ends the producer it started as failed and
   exits. Never catch `SystemExit` or `BaseException` around a run or inside
   `update()`, and do not start the Job's script under a shell command: the shell does
-  not pass the signal on, and the producer stays held for every later run.
+  not pass the signal on, and the run cannot report its end.
+- A run that is killed without reporting (memory exhaustion, a lost node) leaves its
+  producer held. The next run that needs the producer frees it: while it waits, it
+  asks the platform whether the holder's Job run is alive, ends a holder whose Job run
+  is over as failed, and starts. A message "was held by run ..., whose Job run stopped
+  without reporting its end" in the logs is that, not an error to fix.
+  - A holder of the same Job needs nothing declared: the platform lets a Job's
+    workload read its own Job's runs.
+  - A holder of another Job of the same repository is ended only if the workflow file
+    gives the waiting Job `viewer` on that Job. Declare it when two Jobs of the
+    repository run the same producer.
+  - A holder of another application's Job is not ended from here. Wait for that
+    application's next run, and never ask it for access to its Job.
+  - A holder with no Job run, from a laptop or a release, is not waited for. The run
+    fails at once with "is held by run ..., which has no Job run". If that run is
+    alive, run again when it has ended. If its process is gone, a person with editor
+    or owner on the producer's table ends it: **End as failed** on the run in the
+    MetaTables Admin, or `set_end_of_execution(table_update_run_uid=..., error_on_update=True,
+    reason="process_stopped", threaded_request=False)` on its `TimeIndexTableUpdate`.
+    Only for a run whose process is gone.
 - One run holds at most 500 graph nodes, counting producers and tables. Split a
   larger set into several calls.
 
@@ -217,6 +236,13 @@ class RiskModel(TimeIndexTableUpdater):
 - A sized run needs `policy: sized_runner` on the node Job. With `runner` the error
   names the policy to declare.
 
+Cancelling the orchestrator's Job run ends the whole run: it stops the node Job runs it
+started, ends their producers as failed and closes the invocation. To stop a Job-mode
+run, cancel the orchestrator, not each node. An orchestrator that stops for another
+reason (maximum runtime, eviction, memory) leaves its started nodes to finish and the
+invocation unfinished; end it with `TableUpdateRun.close_invocation(invocation_uid)`
+once no producer is running.
+
 When a Job-mode run is refused, the error names what to fix: the producer and the
 argument that does not rebuild, the missing or duplicate node Job, the image that is not
 ready, the local runtime, or the missing `sized_runner` policy.
@@ -264,40 +290,49 @@ Do not claim a scheduling/release workflow from producer tests. If a published
 contract decision remains unknown, resolve that decision while continuing any
 independent authorized work.
 
-### Run logs need one policy on the application's branch
-
-The hosted MetaTables API reads a run's Job logs as its own workload User. It can read
-only the Job runs of a branch it holds `reader` on. Without that policy the runs
-themselves are unaffected, but `get_logs()` answers `availability: access_required`
-with no rows and the Admin shows no logs for them.
-
-Give it once per Environment, from the application's checkout on that Environment's
-branch, signed in as a person who decides who has access to the branch:
+### Reading a run's logs
 
 ```python
-from mainsequence.client import CodeRepositoryBranch, ResourceRelease
-from mainsequence.code_repository_context import get_code_repository_context
-from metatables import resolve_api_endpoint
+from metatables import TableUpdateRun
 
-api = ResourceRelease.get_by_uid(resolve_api_endpoint().release_uid)
-branch = CodeRepositoryBranch.get_by_uid(get_code_repository_context().code_repository_branch_uid)
-held = branch.explain_access("code-repository-branches.read", principal_uid=api.workload_user_uid)
-if not held.allowed:
-    branch.attach_policy("reader", principal_type="user", principal_uid=api.workload_user_uid)
+run = TableUpdateRun.get(uid="00000000-0000-0000-0000-000000000001")
+page = run.get_logs(level="error", limit=50)
+for row in page.rows:
+    print(row.timestamp, row.event, row.message)
+print(page.availability, page.run_statuses)
 ```
 
-- `reader` lets the API's workload see this branch's files, Jobs, runs and logs and
-  call its releases. It is the person's decision: ask before attaching it.
-- It takes effect on the next read. Nothing is deployed, and the workflow file does
-  not change: an application cannot declare this for another repository's workload.
-- Run it again in each Environment the application is deployed to. Each Environment
-  has its own MetaTables API and its own branch of the application.
-- For a single Job, `viewer` on that Job is the smallest policy. With a node Job
-  (below), use `reader` on the branch: every producer's logs are in a node Job run.
-- Never attach a policy on another repository's branch to make its logs appear. That
-  is its owner's step.
+`TimeIndexTableUpdate.get_logs()` reads the latest runs of one producer the same way.
+Where the lines come from depends on the runtime:
 
-See [Run logs](https://potential-doodle-wn39mnm.pages.github.io/operations/run-logs/#the-api-reads-as-itself).
+- **Local runtime.** The API serves its own log files.
+- **Hosted runtime.** The API does not read a run's logs. It names the run's Job run,
+  and `get_logs()` takes the lines from the platform with the access of the process
+  that calls it: a person's session, or that process's workload User. The Admin reads
+  them the same way, as the signed-in person.
+
+What `availability` and `run_statuses` say for a hosted run:
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `available` | The lines were read | Nothing |
+| `access_required` | The platform refused the reader this Job run | The reader needs `viewer` on the Job or `reader` on its branch. The application's owners give it to people in the platform. The run itself is not affected |
+| `unavailable` | The run has no Job run: it was started from a laptop or inside a release | Read that process's own output |
+| `error` | The platform read failed | Read again later |
+
+Rules:
+
+- Do not treat missing logs as a failed run. The run's `error_on_update`, its graph
+  and its times come from the catalog and need only the table's role.
+- Never give the MetaTables API, or any other MetaTables workload, a platform policy
+  on the application's branch, Jobs or releases, by hand or in a workflow file. An
+  application configures no access for MetaTables, and no MetaTables feature needs it.
+  Releases 0.1.89 and 0.1.90 of this skill said to attach `reader` for the API on the
+  application's branch: that was wrong. Do not do it, and if it was done, detach it.
+- Do not give a person or a workload access to another repository's Job to read its
+  logs. That is its owners' decision.
+
+See [Run logs](https://potential-doodle-wn39mnm.pages.github.io/operations/run-logs/#who-reads-a-hosted-runs-logs).
 
 To find what started a run, read its `trace_id`, the platform trace of the request, Job
 run or Agent turn that started it. Its `execution_uid` is the runner's id, shared by

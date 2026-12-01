@@ -7,6 +7,32 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+### Changed
+
+- **Requires `mainsequence` 9.0.49 and `mainsequence-metatable` 0.1.92**
+  (`mainsequence>=9.0.49,<10`, `mainsequence-metatable>=0.1.92,<0.2`). MetaTables 0.1.92
+  requires that SDK release, which adds `JobRun.abort()`. With them:
+  - a hosted run's logs are read from the platform with the reader's own access, not by
+    the MetaTables API (MetaTables 0.1.91);
+  - cancelling the Job run that called `run_portfolios` with `node_job` stops the node Job
+    runs it started and closes the invocation (0.1.92);
+  - a run that waits for an updater held by a run killed without reporting ends that run
+    as failed once its Job run is over, instead of waiting 30 minutes (0.1.92).
+
+  `uv.lock` and `requirements.txt` select both. The vendored SDK and MetaTables skills are
+  copied from them.
+
+### Documentation
+
+- **Run logs: the 6.4.2 advice is withdrawn.** 6.4.2 told producers to give the MetaTables
+  API `reader` on their branch so it could show run logs. MetaTables no longer reads them
+  itself, and no MetaTables workload is to get a policy on a producer's branch, Jobs or
+  releases: if it was attached, detach it. The portfolio guide and the producer boundary
+  skill now say who reads a run's logs, how to stop a `node_job` run, and when two Jobs
+  that run the same updaters declare `viewer` on each other. The Markets API's own
+  deployment is unchanged: its Jobs still hold `reader` on MetaTables' branch, which is how
+  they call MetaTables.
+
 ## [6.4.2] - 2026-11-29
 
 Patch release 6.4.2. ms-markets requires `mainsequence-metatable` 0.1.89, whose runner ends a
