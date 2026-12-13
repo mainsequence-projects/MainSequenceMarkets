@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OperationProgress v1 (proposed, ADR 0068)",
+  "description": "One authorized snapshot. Validate key references, time ordering and lifecycle transitions as described in ADR 0068.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation_uid",
+    "version",
+    "action",
+    "status",
+    "current_step",
+    "steps",
+    "message",
+    "error",
+    "created_at",
+    "started_at",
+    "updated_at",
+    "completed_at",
+    "poll_after_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "operation_uid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "action": {
+      "$ref": "#/$defs/key"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "uncertain"
+      ]
+    },
+    "current_step": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/key"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "message": {
+      "$ref": "#/$defs/text"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/error"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "#/$defs/time"
+    },
+    "started_at": {
+      "$ref": "#/$defs/optionalTime"
+    },
+    "updated_at": {
+      "$ref": "#/$defs/time"
+    },
+    "completed_at": {
+      "$ref": "#/$defs/optionalTime"
+    },
+    "poll_after_ms": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "optionalTime": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "status",
+        "message",
+        "started_at",
+        "completed_at"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "succeeded",
+            "failed",
+            "skipped"
+          ]
+        },
+        "message": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "$ref": "#/$defs/optionalTime"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/optionalTime"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/key"
+        },
+        "message": {
+          "$ref": "#/$defs/text"
+        },
+        "retryable": {
+          "const": false
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "queued"
+        },
+        "current_step": {
+          "type": "null"
+        },
+        "started_at": {
+          "type": "null"
+        },
+        "completed_at": {
+          "type": "null"
+        },
+        "error": {
+          "type": "null"
+        },
+        "poll_after_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "steps": {
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "pending",
+                  "skipped"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "running"
+        },
+        "current_step": {
+          "$ref": "#/$defs/key"
+        },
+        "started_at": {
+          "$ref": "#/$defs/time"
+        },
+        "completed_at": {
+          "type": "null"
+        },
+        "error": {
+          "type": "null"
+        },
+        "poll_after_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "steps": {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "running"
+                ]
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "succeeded"
+        },
+        "current_step": {
+          "type": "null"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/time"
+        },
+        "error": {
+          "type": "null"
+        },
+        "poll_after_ms": {
+          "const": 0
+        },
+        "steps": {
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "succeeded",
+                  "skipped"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "current_step": {
+          "type": "null"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/time"
+        },
+        "error": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/error"
+            },
+            {
+              "properties": {
+                "code": {
+                  "not": {
+                    "const": "operation_uncertain"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "poll_after_ms": {
+          "const": 0
+        },
+        "steps": {
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "pending",
+                  "succeeded",
+                  "failed",
+                  "skipped"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "uncertain"
+        },
+        "current_step": {
+          "type": "null"
+        },
+        "completed_at": {
+          "type": "null"
+        },
+        "error": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/error"
+            },
+            {
+              "properties": {
+                "code": {
+                  "const": "operation_uncertain"
+                }
+              }
+            }
+          ]
+        },
+        "poll_after_ms": {
+          "const": 0
+        }
+      }
+    }
+  ]
+}

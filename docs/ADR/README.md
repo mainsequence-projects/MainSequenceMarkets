@@ -66,6 +66,7 @@ Recommended sections:
 - [0065. Every Portfolio Keeps A Ledger](0065-every-portfolio-keeps-a-ledger.md)
 - [0066. A Producer Declares Its Tables As Classes](0066-a-producer-declares-its-tables-as-classes.md)
 - [0067. Portfolio Runs In Parallel](0067-portfolio-runs-in-parallel.md)
+- [0068. Connector Operation Progress](0068-connector-operation-progress.md)
 
 ## Command Center Decisions
 

@@ -1,0 +1,180 @@
+{
+  "description": "Independent operation histories. Versions refer to the snapshots below. The failed and successful outcomes are alternatives.",
+  "valid_sequences": [
+    [
+      "queued",
+      "running",
+      "succeeded"
+    ],
+    [
+      "queued",
+      "running",
+      "failed"
+    ],
+    [
+      "queued",
+      "running",
+      "uncertain",
+      "succeeded"
+    ],
+    [
+      "queued",
+      "running",
+      "uncertain",
+      "failed"
+    ]
+  ],
+  "invalid_sequences": [
+    [
+      "running",
+      "queued"
+    ],
+    [
+      "succeeded",
+      "failed"
+    ],
+    [
+      "uncertain",
+      "running"
+    ],
+    [
+      "failed",
+      "succeeded"
+    ]
+  ],
+  "snapshots": {
+    "queued": {
+      "schema_version": 1,
+      "operation_uid": "efb58354-a9b2-4c65-8021-96812b7cf2a1",
+      "version": 1,
+      "action": "account_sync",
+      "status": "queued",
+      "current_step": null,
+      "steps": [
+        {
+          "key": "capture_holdings",
+          "label": "Update holdings",
+          "status": "pending",
+          "message": null,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "message": "Waiting to start.",
+      "error": null,
+      "created_at": "2026-12-13T10:00:00Z",
+      "started_at": null,
+      "updated_at": "2026-12-13T10:00:00Z",
+      "completed_at": null,
+      "poll_after_ms": 2000
+    },
+    "running": {
+      "schema_version": 1,
+      "operation_uid": "efb58354-a9b2-4c65-8021-96812b7cf2a1",
+      "version": 2,
+      "action": "account_sync",
+      "status": "running",
+      "current_step": "capture_holdings",
+      "steps": [
+        {
+          "key": "capture_holdings",
+          "label": "Update holdings",
+          "status": "running",
+          "message": null,
+          "started_at": "2026-12-13T10:00:01Z",
+          "completed_at": null
+        }
+      ],
+      "message": "Updating your holdings.",
+      "error": null,
+      "created_at": "2026-12-13T10:00:00Z",
+      "started_at": "2026-12-13T10:00:01Z",
+      "updated_at": "2026-12-13T10:00:01Z",
+      "completed_at": null,
+      "poll_after_ms": 2000
+    },
+    "uncertain": {
+      "schema_version": 1,
+      "operation_uid": "efb58354-a9b2-4c65-8021-96812b7cf2a1",
+      "version": 3,
+      "action": "account_sync",
+      "status": "uncertain",
+      "current_step": null,
+      "steps": [
+        {
+          "key": "capture_holdings",
+          "label": "Update holdings",
+          "status": "running",
+          "message": null,
+          "started_at": "2026-12-13T10:00:01Z",
+          "completed_at": null
+        }
+      ],
+      "message": "We could not confirm the update. Check its status.",
+      "error": {
+        "code": "operation_uncertain",
+        "message": "We could not confirm the update. Check its status.",
+        "retryable": false
+      },
+      "created_at": "2026-12-13T10:00:00Z",
+      "started_at": "2026-12-13T10:00:01Z",
+      "updated_at": "2026-12-13T10:00:02Z",
+      "completed_at": null,
+      "poll_after_ms": 0
+    },
+    "succeeded": {
+      "schema_version": 1,
+      "operation_uid": "efb58354-a9b2-4c65-8021-96812b7cf2a1",
+      "version": 4,
+      "action": "account_sync",
+      "status": "succeeded",
+      "current_step": null,
+      "steps": [
+        {
+          "key": "capture_holdings",
+          "label": "Update holdings",
+          "status": "succeeded",
+          "message": null,
+          "started_at": "2026-12-13T10:00:01Z",
+          "completed_at": "2026-12-13T10:00:03Z"
+        }
+      ],
+      "message": "Holdings updated.",
+      "error": null,
+      "created_at": "2026-12-13T10:00:00Z",
+      "started_at": "2026-12-13T10:00:01Z",
+      "updated_at": "2026-12-13T10:00:03Z",
+      "completed_at": "2026-12-13T10:00:03Z",
+      "poll_after_ms": 0
+    },
+    "failed": {
+      "schema_version": 1,
+      "operation_uid": "efb58354-a9b2-4c65-8021-96812b7cf2a1",
+      "version": 5,
+      "action": "account_sync",
+      "status": "failed",
+      "current_step": null,
+      "steps": [
+        {
+          "key": "capture_holdings",
+          "label": "Update holdings",
+          "status": "failed",
+          "message": null,
+          "started_at": "2026-12-13T10:00:01Z",
+          "completed_at": "2026-12-13T10:00:04Z"
+        }
+      ],
+      "message": "Holdings could not be updated.",
+      "error": {
+        "code": "capture_failed",
+        "message": "Holdings could not be updated.",
+        "retryable": false
+      },
+      "created_at": "2026-12-13T10:00:00Z",
+      "started_at": "2026-12-13T10:00:01Z",
+      "updated_at": "2026-12-13T10:00:04Z",
+      "completed_at": "2026-12-13T10:00:04Z",
+      "poll_after_ms": 0
+    }
+  }
+}
