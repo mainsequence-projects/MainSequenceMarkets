@@ -81,6 +81,72 @@ A multi-worker or restart-safe provider deployment should persist the same
 `ObservableOperation` model in a shared provider-owned repository while
 preserving owner filtering on every read.
 
+## Progress on a long request
+
+An action that takes long but finishes in its own request can stream its progress on
+its own response ([ADR 0068](../../ADR/0068-connector-operation-progress.md)). The
+caller asks with `Accept: text/event-stream`. Without the header the action answers its
+ordinary JSON.
+
+```python
+from fastapi import Request
+
+from msm.api.http import (
+    PROGRESS_STREAM_MEDIA_TYPE,
+    OperationProgress,
+    accepts_progress_stream,
+    error_event,
+    progress_event,
+    progress_stream_response,
+    result_event,
+)
+
+
+def stream(account_uid: str):
+    try:
+        for item in run_sync(account_uid):  # yields OperationProgress, then the result
+            if isinstance(item, OperationProgress):
+                yield progress_event(item)
+            else:
+                yield result_event(item)
+    except Exception as exc:
+        yield error_event(exc)
+
+
+@app.post(
+    "/v1/accounts/{account_uid}/actions/sync",
+    responses={200: {"content": {PROGRESS_STREAM_MEDIA_TYPE: {}}}},
+)
+def sync(account_uid: str, request: Request):
+    check_the_caller_and_the_account(account_uid)  # refusals stay ordinary HTTP errors
+    if accepts_progress_stream(request.headers.get("accept")):
+        return progress_stream_response(stream(account_uid))
+    *_, result = run_sync(account_uid)
+    return result
+```
+
+The stream carries zero or more `progress` events and then exactly one final event:
+
+| Event | Data |
+| --- | --- |
+| `progress` | An `OperationProgress`: `action`, `current_step`, `steps`, `message`, `operation_uid`. Each one replaces the one before. |
+| `result` | The body the action answers without the stream. |
+| `error` | `{"status_code", "detail"}` of the HTTP error the action would have answered. `error_event` passes the exception through `api_http_error` first. |
+
+`OperationProgress.from_operation(operation)` builds the snapshot from an
+`ObservableOperation`, without its request and result, and sets `operation_uid`. A
+caller that loses the stream can then read `GET /v1/operations/{operation_uid}`.
+
+A caller reads the stream with `iter_progress_stream(response.iter_lines())`. It yields
+the events, stops after the final one, and raises `ProgressStreamEndedEarly` when the
+stream ends without one. That means the outcome is not known: it is not a failure and
+not a reason to send the action again. `ProgressStreamParser` does the same one line at
+a time, for an asynchronous client.
+
+Progress is live only when every hop between the connector and the caller passes the
+stream on as it is written. A hop that buffers the response delivers every event
+together at the end.
+
 ## Account sync
 
 Every venue connector captures an account's holdings into ms-markets as one
@@ -127,4 +193,5 @@ without platform I/O.
 
 The public models are checked against the vendored Command Center SDK `0.1.13`
 schemas and fixtures. Focused tests also cover discovery query rejection,
-unexpected-error sanitization, operation transitions, and owner isolation.
+unexpected-error sanitization, operation transitions, owner isolation, and the
+progress stream of a long request.

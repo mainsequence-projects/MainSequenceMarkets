@@ -7,6 +7,33 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+## [6.5.0] - 2026-12-13
+
+Minor release 6.5.0. A connector can stream the progress of a long request on that
+request's own response. Additive: no existing route, model or table changes, and there
+is no migration.
+
+### Added
+
+- **Progress events on a long request** ([ADR 0068](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0068-connector-operation-progress/)).
+  A caller sends an action's own request with `Accept: text/event-stream`. A connector
+  that supports it answers an event stream: zero or more `progress` events, then exactly
+  one `result` event carrying the body the action answers without the stream, or one
+  `error` event carrying the status and detail of the HTTP error it would have answered.
+  Without the header the action answers as before. `msm.api.http` gains:
+  - `OperationProgress` (`action`, `current_step`, `steps`, `message`, `operation_uid`),
+    with `OperationProgress.from_operation(...)` to build it from an
+    `ObservableOperation` without its request and result;
+  - for a connector: `accepts_progress_stream`, `progress_event`, `result_event`,
+    `error_event` and `progress_stream_response`;
+  - for a caller: `iter_progress_stream` and `ProgressStreamParser`. They raise
+    `ProgressStreamEndedEarly` when the stream ends without its final event, which means
+    the outcome is not known.
+
+  The Markets API's own routes do not stream. Whether a hosted path passes the events on
+  as they are written is not verified by this release: a hop that buffers the response
+  delivers them together at the end.
+
 ## [6.4.3] - 2026-12-01
 
 Patch release 6.4.3. ms-markets requires `mainsequence` 9.0.49 and `mainsequence-metatable`
