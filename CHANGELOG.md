@@ -7,6 +7,13 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+## [6.5.1] - 2026-12-17
+
+Patch release 6.5.1. The repository moved to `MainSequence-Markets/MainSequenceMarkets` and
+its documentation to <https://mainsequence-markets.github.io/MainSequenceMarkets/>. Only links
+change, including the source repository the API reports; no route, model or table changes, and
+there is no migration.
+
 ### Changed
 
 - **The repository moved to `MainSequence-Markets/MainSequenceMarkets`.** Its documentation
