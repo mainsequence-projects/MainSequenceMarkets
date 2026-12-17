@@ -22,7 +22,7 @@ amendments under both decisions.
   provider's sidecar). Decisions 1 to 3 of ADR 0047 stand, and this ADR implements the
   `managed_by` field its decision 4 names.
 - It replaces the request of
-  [issue #98](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/98):
+  [issue #98](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/98):
   Markets does not read a provider's table as the caller, because it does not read it at all.
 - It changes the delete notes of [ADR 0049](0049-portfolio-lifecycle-and-account-history.md)
   and [ADR 0050](0050-account-deletion.md) where they count rows in another application's
@@ -245,7 +245,7 @@ producer builds its private state tables with them, in its own namespace, migrat
 provider. `configured_signal_weights_storage`, `configured_portfolio_weights_storage` and
 `configured_portfolios_storage` are removed with the instances they built.
 
-Amended (2026-11-22, [issue #95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)):
+Amended (2026-11-22, [issue #95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)):
 the four require the producer's namespace, storage app and base, so none builds in
 Markets' by omission. An interpolated-price table is an instance of
 `configured_time_index_instance` like the others, keyed by its configuration, and
@@ -254,7 +254,7 @@ Markets' by omission. An interpolated-price table is an instance of
 A private table may reference a registry row with a physical foreign key and declares its
 delete action. The key points from the dependent to the core and is the only coupling
 between them. Since
-[#108](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/108) that holds
+[#108](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/108) that holds
 in the dependent's metadata too: the key passes the core's column object and no core table
 is copied there, so the dependent's migrations change only its own tables.
 Markets does not discover, count or name such a table:
@@ -564,7 +564,7 @@ Both default to a dry run.
 ### 2026-11-23: unreleased, issue 126
 
 Ending several signals took one Markets call each, three MetaTables operations per
-signal ([issue 126](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/126)).
+signal ([issue 126](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/126)).
 The recipe `end_signals(signal_uids) -> dict` and `SignalMetadata.end_many`, one row
 operation recorded by `registry_write` as `end` is, end a selection in two:
 

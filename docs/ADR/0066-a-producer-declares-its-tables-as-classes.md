@@ -4,7 +4,7 @@
 
 Accepted (2026-11-25) and implemented for 6.2.0: see "Implementation Notes". Drafted at the
 owner's request on 2026-11-24, and rebuilt on 2026-11-25 on
-[#142](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/142).
+[#142](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/142).
 
 - **The owner's decisions.** The decisions marked (owner) are the owner's.
   - On 2026-11-24: no table is built on the fly, and a price source is one table or a graph.
@@ -18,7 +18,7 @@ owner's request on 2026-11-24, and rebuilt on 2026-11-25 on
   2026-11-25: it duplicated MetaTables' migration provider, and a node's instance already
   carries everything about its table.
 - **ADR 0060.** It extends ADR 0060 as amended for
-  [#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95), which made a
+  [#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95), which made a
   producer's tables predefined instances that its own provider migrates.
 - **ADR 0067.** [ADR 0067](0067-portfolio-runs-in-parallel.md), on parallel runs, builds on
   it: a node in a new process imports its table class by the class's import address.

@@ -185,7 +185,7 @@ returns the stored operation as an `AccountSyncOperation`.
 
 ## Example
 
-[`examples/msm/http_provider_contracts.py`](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/examples/msm/http_provider_contracts.py)
+[`examples/msm/http_provider_contracts.py`](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/examples/msm/http_provider_contracts.py)
 constructs resource discovery metadata and a queued owner-scoped operation
 without platform I/O.
 

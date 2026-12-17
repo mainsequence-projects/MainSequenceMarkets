@@ -24,10 +24,10 @@ This ADR amends:
   valuation.
 
 It provides the architectural direction for
-[GitHub issue #4](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/4).
+[GitHub issue #4](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/4).
 At initial adoption,
-[issue #2](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/2)
-and [issue #3](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/3)
+[issue #2](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/2)
+and [issue #3](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/3)
 were separate implementation defects. Version 1.0.6 subsequently fixed those
 defects together with the temporal-separation baseline; the general strategy
 amendment does not reopen them.
@@ -396,7 +396,7 @@ next_eligible_event
 ```
 
 Amended 2026-11-18 by [ADR 0058](0058-trade-at-the-next-observed-price.md)
-([issue #89](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/89)).
+([issue #89](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/89)).
 `ImmediateSignal` implements `signal_time` with a required calendar, which must be
 the portfolio's. The earliest moment is the signal's time while that calendar is
 in session (`market_open <= t <= market_close`), otherwise its next

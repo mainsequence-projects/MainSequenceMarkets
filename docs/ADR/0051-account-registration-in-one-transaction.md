@@ -3,14 +3,14 @@
 ## Status
 
 Proposed (2026-11-12) for
-[issue #63](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/63).
+[issue #63](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/63).
 It amends the worked example "a provider account sidecar" in
 [ADR 0047](0047-markets-api-application-boundary.md) (see "Amendment To ADR 0047"
 below). It builds on two fixes:
 
-- [#61](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/61): one read
+- [#61](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/61): one read
   resolves every position's asset, and a holdings write is not read back;
-- [#62](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/62): unchanged
+- [#62](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/62): unchanged
   asset snapshots and upserts are not rewritten.
 
 Statement lists run on PostgreSQL and SQLite, as in
@@ -18,7 +18,7 @@ Statement lists run on PostgreSQL and SQLite, as in
 
 Implemented on `development` for 3.4.0; see "Implementation Notes". Decision 2's two
 reads became one select on 2026-11-22
-([issue 94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)); see
+([issue 94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)); see
 "2026-11-22: one read" there.
 
 ## Context
@@ -405,7 +405,7 @@ what is missing, and the caller makes any ownership check in its own sidecar.
 
 ### 2026-11-22: one read
 
-[Issue 94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94): each
+[Issue 94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94): each
 MetaTables request is a round trip, and the two reads did not depend on each other.
 `build_account_registration_state_operation` now answers both in one select, the assets
 under `asset__` columns, read with `msm.repositories.complete_reads`. A first

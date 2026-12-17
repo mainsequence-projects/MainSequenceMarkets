@@ -70,7 +70,7 @@ result the same way on both dialects.
 
 `bulk_upsert_model` returns every input row, in input order, with its
 `upsert_status`, whatever the length of the list
-([issue 84](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/84)).
+([issue 84](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/84)).
 It sends the rows in as many statements as these limits need:
 
 | Limit | Constant in `msm.repositories.crud` | Where it comes from |

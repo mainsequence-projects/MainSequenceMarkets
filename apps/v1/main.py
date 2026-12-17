@@ -38,7 +38,7 @@ from apps.v1.upstream_errors import install_upstream_error_handlers
 API_TITLE = "MainSequence Markets Public API"
 API_VERSION = package_version()
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-API_SOURCE_REPOSITORY = "https://github.com/mainsequence-projects/MainSequenceMarkets"
+API_SOURCE_REPOSITORY = "https://github.com/MainSequence-Markets/MainSequenceMarkets"
 OPENAPI_LOGO_URL = "/static/main-sequence-markets/main_sequence_markets_icon_emblem_transparent.png"
 OPENAPI_LOGO = {
     "url": OPENAPI_LOGO_URL,

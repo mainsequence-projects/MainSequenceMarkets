@@ -84,7 +84,7 @@ Bulk delete accepts the discovered `command-center.bulk_action_execution@v1`
 body with an explicit UUID selection. It deletes every selected group that exists,
 in one statement, and answers with each deleted group in `deleted` and each other
 one, with the reason, in `failed`; a missing or refused group never stops the others
-([issue 128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+([issue 128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
 
 ## Add Portfolio To Group
 
@@ -129,7 +129,7 @@ not narrow the match, and with both empty only `uids` are selected. The database
 resolves the selection, with no row cap, and deletes it in one statement. The answer is
 the bulk-delete envelope: each deleted membership's `uid` in `deleted`, and each of
 `uids` that was not deleted, with the reason, in `failed`
-([issue 152](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/152)):
+([issue 152](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/152)):
 
 ```json
 {

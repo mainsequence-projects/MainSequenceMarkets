@@ -16,7 +16,7 @@ were made by the owner on 2026-11-15. Implemented on `development` for 3.6.0; se
   model, the plan status, the holdings selection policy and the apply step (see "Amendment
   To ADR 0029").
 - It brings back `POST /api/v1/account/{account_uid}/virtual-fund-allocations/`, which 3.5.0
-  removed ([#68](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/68)),
+  removed ([#68](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/68)),
   with a contract that values nothing.
 - It builds on [ADR 0047](0047-markets-api-application-boundary.md) (the Markets API as the
   application boundary), [ADR 0049](0049-portfolio-lifecycle-and-account-history.md) (retired
@@ -38,7 +38,7 @@ has no way to allocate through the Markets API.
 ### Why the 3.1.0 route was removed
 
 `POST /api/v1/account/{account_uid}/virtual-fund-allocations/` (3.1.0,
-[#46](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/46)) valued the
+[#46](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/46)) valued the
 account itself: the valuation asset at one, and every other asset at the `price_current` of
 its target portfolios' latest weights row. It refused any account that held an asset outside
 its target portfolios, and it chose the policy itself. With unit targets (ADR 0052) there is

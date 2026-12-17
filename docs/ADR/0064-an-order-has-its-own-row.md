@@ -3,7 +3,7 @@
 ## Status
 
 Accepted (2026-11-23), implemented on `development` for 6.0.0 through
-[issue #131](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/131).
+[issue #131](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/131).
 Drafted at the owner's request on 2026-11-23, from the analysis of issue #131.
 
 - The decisions marked (owner) were made by the owner on 2026-11-23. The others were

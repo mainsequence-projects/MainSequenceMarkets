@@ -4,13 +4,13 @@
 
 # MainSequence Markets
 
-[![Docs](https://img.shields.io/badge/docs-online-blue)](https://mainsequence-projects.github.io/MainSequenceMarkets/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/LICENSE)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://mainsequence-markets.github.io/MainSequenceMarkets/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/python-3.13-blue.svg)](pyproject.toml)
 [![Package](https://img.shields.io/badge/package-ms--markets-black.svg)](pyproject.toml)
-[![Open Issues](https://img.shields.io/github/issues/mainsequence-projects/MainSequenceMarkets)](https://github.com/mainsequence-projects/MainSequenceMarkets/issues)
-[![Last Commit](https://img.shields.io/github/last-commit/mainsequence-projects/MainSequenceMarkets)](https://github.com/mainsequence-projects/MainSequenceMarkets/commits/main/)
-[![Maintained](https://img.shields.io/badge/maintained-actively-green.svg)](https://github.com/mainsequence-projects/MainSequenceMarkets/commits/main/)
+[![Open Issues](https://img.shields.io/github/issues/MainSequence-Markets/MainSequenceMarkets)](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/MainSequence-Markets/MainSequenceMarkets)](https://github.com/MainSequence-Markets/MainSequenceMarkets/commits/main/)
+[![Maintained](https://img.shields.io/badge/maintained-actively-green.svg)](https://github.com/MainSequence-Markets/MainSequenceMarkets/commits/main/)
 
 `ms-markets` is the financial markets extension layer for the Main Sequence
 platform. It provides reusable market-domain ORM models, market time-index updaters,
@@ -33,15 +33,15 @@ pricing imports from `msm_pricing`.
 
 - Status: initial scaffold and SDK extraction
 - Current release line: `2.x`
-- Documentation: [Documentation Site](https://mainsequence-projects.github.io/MainSequenceMarkets/)
-- Open issues: [GitHub Issues](https://github.com/mainsequence-projects/MainSequenceMarkets/issues)
-- Release history: [CHANGELOG.md](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/CHANGELOG.md)
-- License: [Apache License 2.0](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/LICENSE)
+- Documentation: [Documentation Site](https://mainsequence-markets.github.io/MainSequenceMarkets/)
+- Open issues: [GitHub Issues](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues)
+- Release history: [CHANGELOG.md](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/CHANGELOG.md)
+- License: [Apache License 2.0](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/LICENSE)
 
 The initial core package was migrated from
 `mainsequence-sdk/mainsequence/markets` into this repository under `src/msm`.
 Architecture and implementation decisions are tracked in
-[Architecture Decision Records](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/).
+[Architecture Decision Records](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/).
 
 ## What This Repository Contains
 
@@ -87,7 +87,7 @@ Repository areas:
   lifecycle cash-flow, multi-currency valuation, and accounting examples
 - `examples/msm_pricing/`: optional pricing and QuantLib-backed examples
   (every example that writes runs only on MetaTables' local SQLite runtime; see
-  [Namespaces and sandboxes](https://mainsequence-projects.github.io/MainSequenceMarkets/concepts/#namespaces-and-sandboxes))
+  [Namespaces and sandboxes](https://mainsequence-markets.github.io/MainSequenceMarkets/concepts/#namespaces-and-sandboxes))
 - `.agents/skills/ms_markets/`: source agent skills for market-domain workflows
 - `tests/`: automated tests
 
@@ -102,13 +102,13 @@ The documentation is organized into four reading modes:
 
 Recommended entry points:
 
-- [Getting Started](https://mainsequence-projects.github.io/MainSequenceMarkets/getting-started/)
-- [Tutorial](https://mainsequence-projects.github.io/MainSequenceMarkets/tutorial/)
-- [FastAPI v1](https://mainsequence-projects.github.io/MainSequenceMarkets/fast_api/v1/)
-- [Knowledge Base](https://mainsequence-projects.github.io/MainSequenceMarkets/knowledge/)
-- [Architecture Decision Records](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/)
-- [Changelog](https://mainsequence-projects.github.io/MainSequenceMarkets/changelog/)
-- [API Reference](https://mainsequence-projects.github.io/MainSequenceMarkets/reference/)
+- [Getting Started](https://mainsequence-markets.github.io/MainSequenceMarkets/getting-started/)
+- [Tutorial](https://mainsequence-markets.github.io/MainSequenceMarkets/tutorial/)
+- [FastAPI v1](https://mainsequence-markets.github.io/MainSequenceMarkets/fast_api/v1/)
+- [Knowledge Base](https://mainsequence-markets.github.io/MainSequenceMarkets/knowledge/)
+- [Architecture Decision Records](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/)
+- [Changelog](https://mainsequence-markets.github.io/MainSequenceMarkets/changelog/)
+- [API Reference](https://mainsequence-markets.github.io/MainSequenceMarkets/reference/)
 
 ## Quick Start
 
@@ -116,7 +116,7 @@ Recommended entry points:
 the MetaTables client `mainsequence-metatable>=0.1.74,<0.2`, which is imported
 as `metatables`. SDK 8 and earlier are not supported; install a 1.x
 `ms-markets` release when maintaining an SDK 8 project. See
-[ADR 0043](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0043-sdk-9-metatables-client-hard-cut/)
+[ADR 0043](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0043-sdk-9-metatables-client-hard-cut/)
 and the 2.0.0 changelog entry for the breaking changes.
 
 Install the package from this repository in editable mode:
@@ -221,12 +221,12 @@ Releases are published by GitHub Actions, never by hand. Work lands on the
 `development` branch, where every push publishes an `X.Y.Z.devN` build to PyPI.
 `main` is protected: merging a pull request from `development` publishes the
 declared `X.Y.Z`, creates its `vX.Y.Z` tag and deploys the documentation. See
-[Releasing](https://mainsequence-projects.github.io/MainSequenceMarkets/releasing/).
+[Releasing](https://mainsequence-markets.github.io/MainSequenceMarkets/releasing/).
 
 ## Core Dependencies
 
 Runtime dependencies are declared in
-[pyproject.toml](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/pyproject.toml).
+[pyproject.toml](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/pyproject.toml).
 The core stack starts with:
 
 - `mainsequence>=9.0.31,<10` for identity, login, Git source context,
@@ -255,12 +255,12 @@ exposed as `msm_pricing`.
 - Provider HTTP toolkit: `msm.api.http`
 - Python: `>=3.13,<3.14`
 - License: Apache-2.0
-- Repository: <https://github.com/mainsequence-projects/MainSequenceMarkets>
+- Repository: <https://github.com/MainSequence-Markets/MainSequenceMarkets>
 
 Project metadata is defined in
-[pyproject.toml](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/pyproject.toml).
+[pyproject.toml](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/pyproject.toml).
 
 ## License
 
 This project is open source under the
-[Apache License 2.0](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/LICENSE).
+[Apache License 2.0](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/LICENSE).

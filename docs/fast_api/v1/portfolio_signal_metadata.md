@@ -155,14 +155,14 @@ one transaction, or nothing. `SignalMetadata.end(signal_uid)` and
 `msm_portfolios.recipes.end_signal` do the same by `signal_uid`.
 `SignalMetadata.end_many(signal_uids)` and `msm_portfolios.recipes.end_signals`
 end several signals in one row operation and one transaction
-([issue 126](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/126)):
+([issue 126](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/126)):
 they answer `ended`, each as `end` answers it, and `failed`, each signal that is
 missing, that the caller does not manage or that a portfolio names, with the
 reason. A refused signal never stops the others.
 
 When MetaTables does not answer the transaction, one read of the signal rows tells
 whether it committed
-([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)).
+([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)).
 With none left, every signal is in `ended`. Otherwise each signal still there is in
 `failed` with a reason that says the outcome is unknown and the call may be retried.
 The route and `end` then answer `500` with `error_type` `UpstreamOutcomeUnknownError`

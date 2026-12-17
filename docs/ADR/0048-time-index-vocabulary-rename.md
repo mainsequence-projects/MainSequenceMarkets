@@ -129,7 +129,7 @@ shipped as planned. 3.1.0 went out without the read switch, revisions `0023` to
 Nothing recorded a deferral. From 3.0.0 until 5.0.0, every release kept the
 aliases, read the old columns in its rows and API, and wrote both columns, except
 `update_portfolio`, which wrote only the column it was given
-([#107](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/107)).
+([#107](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/107)).
 
 5.0.0 does the rest in one step:
 

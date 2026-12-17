@@ -71,7 +71,7 @@ therefore requires `twine>=7`.
 
 ## GitHub and PyPI setup
 
-The repository is `mainsequence-projects/MainSequenceMarkets`. Its GitHub
+The repository is `MainSequence-Markets/MainSequenceMarkets`. Its GitHub
 environments and allowed deployment branches are:
 
 | Environment | Allowed branch | Workflow |
@@ -81,7 +81,7 @@ environments and allowed deployment branches are:
 | `github-pages` | `main` | `docs.yml` |
 
 The `ms-markets` project on PyPI needs one trusted publisher per publishing
-workflow, with owner `mainsequence-projects` and repository
+workflow, with owner `MainSequence-Markets` and repository
 `MainSequenceMarkets`:
 
 | Workflow | Environment |

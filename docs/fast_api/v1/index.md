@@ -76,15 +76,15 @@ the route does not handle it, the route answers:
 |---|---|---|
 | 500 | `InvalidStatementError` | MetaTables rejected a statement the Markets API compiled as invalid. The fault is the Markets API's, and the same request fails the same way again. |
 | 502 | `UpstreamApiError` | The upstream API refused the call for another reason (it answered 4xx): permissions, a missing table, a conflict. The same request will be refused again. |
-| 503 | `IncompleteReadError` | A read could not answer every row of one state of its tables: they changed between its pages in each of four reads, or each answer was cut ([issue 115](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/115)). Nothing was written; try again. `Retry-After` is `1`. |
+| 503 | `IncompleteReadError` | A read could not answer every row of one state of its tables: they changed between its pages in each of four reads, or each answer was cut ([issue 115](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/115)). Nothing was written; try again. `Retry-After` is `1`. |
 | 500 | `IncompleteReadAfterWriteError` | The write is stored, and reading its answer back failed in the same way. Read the result again; do not send the write again. |
 | 503 | `UpstreamApiError` | The upstream API failed or could not be reached (5xx, `429`, no answer, a read without an answer, a transfer deadline or retries that ran out, or the MetaTables API could not be located). The request may be tried again; `Retry-After` is passed on when the upstream API sent it. |
-| 500 | `UpstreamOutcomeUnknownError` | MetaTables did not answer a write (a 5xx or a lost connection), so it may be stored or not ([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)). Confirm its outcome before sending the request again. |
+| 500 | `UpstreamOutcomeUnknownError` | MetaTables did not answer a write (a 5xx or a lost connection), so it may be stored or not ([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)). Confirm its outcome before sending the request again. |
 
 The MetaTables client raises its own transfer errors, not the SDK's, for the
 statements, transactions and reads a route sends, and they answer the same way
 with `upstream_status` `null`
-([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)):
+([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)):
 a transfer deadline that ran out (`TransferDeadlineError`), read retries that ran
 out (`TransferRetryExhausted`) and a select without an answer answer `503`; a
 transfer MetaTables or its client refuses (`TransferLimitError`,
@@ -105,7 +105,7 @@ codes of its checks before the statement runs (`invalid_sql`, `empty_sql`,
 MetaTables gives no SQLSTATE, so a statement that breaks a constraint answers `500`
 like a syntax error: a route that expects a constraint to refuse a write checks for
 it itself. Before this, an invalid statement answered `502`
-([issue 87](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/87)).
+([issue 87](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/87)).
 
 ```json
 {
@@ -134,7 +134,7 @@ password of a URL, and it is cut at 1,000 characters. `upstream_status` is the
 status the upstream API answered with, or `null` when it did not answer.
 
 Before this, such a failure was a `500` with no body
-([issue 84](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/84)).
+([issue 84](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/84)).
 The handler is installed once for the application, in `apps/v1/upstream_errors.py`.
 It answers only what a route lets through. Seven routes catch every exception
 themselves and keep answering `409` with the error text: creating and updating
@@ -145,7 +145,7 @@ updating an account.
 
 A request's time is mostly its MetaTables operations, sent one after another, so
 each request records how many it sent
-([issue 94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)):
+([issue 94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)):
 
 - one log line, for a request that sent any:
 
@@ -372,7 +372,7 @@ returns the caller, the calling application's workload User.
   - includes Redocly-compatible `info.x-logo` metadata for Main Sequence
     Markets branding
   - declares every operation summary and description, all used tags, stable tag groups, and the
-    [API source repository](https://github.com/mainsequence-projects/MainSequenceMarkets)
+    [API source repository](https://github.com/MainSequence-Markets/MainSequenceMarkets)
   - derives canonical row and field descriptions from the backing MetaTable metadata instead of
     maintaining a second description inventory in the FastAPI layer
   - uses the local emblem served by this FastAPI app at

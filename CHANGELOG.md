@@ -7,6 +7,22 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+## [6.5.1] - 2026-12-17
+
+Patch release 6.5.1. The repository moved to `MainSequence-Markets/MainSequenceMarkets` and
+its documentation to <https://mainsequence-markets.github.io/MainSequenceMarkets/>. Only links
+change, including the source repository the API reports; no route, model or table changes, and
+there is no migration.
+
+### Changed
+
+- **The repository moved to `MainSequence-Markets/MainSequenceMarkets`.** Its documentation
+  is now at <https://mainsequence-markets.github.io/MainSequenceMarkets/>; the old
+  documentation address no longer answers. Links to the old repository redirect. The
+  package's project links, the documentation, and the source repository the Markets API
+  reports in its OpenAPI document (`externalDocs.url`) all name the new address. Releases
+  are published from the new repository.
+
 ## [6.5.0] - 2026-12-13
 
 Minor release 6.5.0. A connector can stream the progress of a long request on that
@@ -15,7 +31,7 @@ is no migration.
 
 ### Added
 
-- **Progress events on a long request** ([ADR 0068](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0068-connector-operation-progress/)).
+- **Progress events on a long request** ([ADR 0068](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0068-connector-operation-progress/)).
   A caller sends an action's own request with `Accept: text/event-stream`. A connector
   that supports it answers an event stream: zero or more `progress` events, then exactly
   one `result` event carrying the body the action answers without the stream, or one
@@ -120,7 +136,7 @@ for a release that cannot be called. Requires `mainsequence` 9.0.47 and
 ### Changed (breaking)
 
 - **Markets API calls are spans of the caller's trace**
-  ([#160](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/160)).
+  ([#160](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/160)).
   `MarketsClient` sends each call to the Markets API release through the SDK's
   `ResourceRelease.call` (mainsequence 9.0.45), with its own `httpx.Client`, so its
   connections are still reused. A call carries a `traceparent` that names its own span and
@@ -178,7 +194,7 @@ that creates funds directly. The fund key formula and the dependencies are uncha
 ### Added
 
 - **An account's virtual funds for some portfolios are one read**
-  ([#157](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/157)).
+  ([#157](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/157)).
   `VirtualFund.filter_by_account_target(account_uid, target_portfolio_uids)` answers the
   account's funds of those portfolios in one SQL statement. The funds belong to the
   account's stored target allocation, the one whose `unique_identifier` is the account
@@ -216,7 +232,7 @@ MetaTables gives one read. There are no schema, identity or dependency changes.
 ### Fixed
 
 - **`InterpolatedPrices` reads every new asset's bars, however many assets are new**
-  ([#155](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/155)).
+  ([#155](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/155)).
   MetaTables gives one read at most 100,000 rows, and `InterpolatedPrices` read every
   asset's new bars in one read. A first run of about 45 new daily assets would fail with
   `TransferLimitError`. No run has failed this way; the case comes from reading the code.
@@ -241,7 +257,7 @@ statement with no row cap. There are no schema, identity or dependency changes.
 
 - **A ledger books a rebalance sized at its decision with the prices it was decided with,
   even when they are older than the ledger's opening**
-  ([#150](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/150)). A
+  ([#150](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/150)). A
   rebalance sized at its decision (ADR 0058) fixes its shares from each asset's last price
   before its earliest moment. `PortfolioEngine` sized the decision again from its own
   prices, which start at its `initial_state_time_index`, and booked a decision made before
@@ -258,7 +274,7 @@ statement with no row cap. There are no schema, identity or dependency changes.
   rebalance stays valid. A ledger already stored with the other share count no longer
   replays: its update raises `NotImplementedError` for the corrected events.
 - **A ledger converts at each currency's last FX rate, even one older than its opening**
-  ([#153](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/153)). The
+  ([#153](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/153)). The
   rebalance converts a price in another currency at that currency's last rate, and reads
   the one before its window (ADR 0059). `PortfolioEngine` read its FX source only from its
   `initial_state_time_index` on, so a fill before the first rate after the opening raised
@@ -268,7 +284,7 @@ statement with no row cap. There are no schema, identity or dependency changes.
   limit and valuations convert at it, in a portfolio run and outside one. A ledger that
   converted with a rate from its own window converts with the same rate.
 - **A MetaTables call without an answer no longer answers a bare 500**
-  ([#151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)). The
+  ([#151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)). The
   MetaTables client raises its own `TransferError` subclasses, not the SDK's `ApiError`,
   for the statements, transactions and reads the Markets API sends, and the API mapped
   none of them: a 5xx or a lost connection between it and MetaTables answered "Exception
@@ -282,7 +298,7 @@ statement with no row cap. There are no schema, identity or dependency changes.
   `execute_markets_operation` raises `msm.repositories.base.UnansweredReadError`, a failed
   read, for a select MetaTables does not answer.
 - **Every bulk delete confirms a delete MetaTables does not answer**
-  ([#151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)).
+  ([#151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)).
   `POST /api/v1/portfolio/bulk-delete/` answered 500 for one, so the caller could not tell
   which portfolios were gone. The portfolio, account (with or without their portfolios),
   asset-category, portfolio-group and signal bulk deletes now read the selected rows
@@ -296,7 +312,7 @@ statement with no row cap. There are no schema, identity or dependency changes.
   `500` `UpstreamOutcomeUnknownError` otherwise.
 - **The portfolio-group membership bulk delete deletes its whole selection in one
   statement and answers the bulk-delete envelope**
-  ([#152](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/152)).
+  ([#152](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/152)).
   `POST /api/v1/portfolio-group/membership/bulk-delete/` read and deleted each membership
   with two calls of its own, answered only `detail` and `deleted_count`, and found a
   selection by group or portfolio with one unordered read of 5,000 memberships, so the
@@ -321,7 +337,7 @@ identity changes.
 
 - **Revision 0039 takes an Index-value table the database already holds when it matches the
   `IndexValuesTS` contract**
-  ([#147](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/147)). Before
+  ([#147](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/147)). Before
   0039 no revision created these tables, so a database could already hold one, and 0039's
   `CREATE TABLE` failed on it: the migration rolled back to 0038 and the deployment kept
   serving the previous release. Now 0039 creates only the tables that are absent. It takes
@@ -354,7 +370,7 @@ MetaTables' public hook. No identity changes.
 
 - **`AssetIndexedUpdater` narrows its update statistics through MetaTables' public hook,
   `prepare_update_statistics`**
-  ([#144](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/144)). It
+  ([#144](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/144)). It
   overrode the private `_set_update_statistics` instead. What a node sees is unchanged: on
   every run without `override_update_stats` (`run()`, `run_updaters`, a node Job run),
   `update()` gets only its own assets' progress, and an asset the table does not hold yet
@@ -365,7 +381,7 @@ MetaTables' public hook. No identity changes.
 
 - **`InterpolatedPrices` takes its assets from its source updater when its configuration
   names none**
-  ([#145](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/145)). With
+  ([#145](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/145)). With
   neither `asset_list` nor `asset_category_unique_id`, the constructor raised an
   `AssertionError`, so the fallback to the source's `get_asset_list()` never ran. Now the
   assets are the source's, and the source's assets are part of the updater's identity
@@ -381,11 +397,11 @@ its own update; now the signal runs before it, as a node of the same run, and th
 only reads it (ADR 0060, decisions 2 and 5, amended by the owner on 2026-11-24). A producer
 declares each of its tables with a class statement, which a node Job run in another process
 imports by its address
-([ADR 0066](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0066-a-producer-declares-its-tables-as-classes/),
-[#142](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/142)). A portfolio
+([ADR 0066](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0066-a-producer-declares-its-tables-as-classes/),
+[#142](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/142)). A portfolio
 run can run its nodes in parallel, each in its own run of the producer's node Job, with the
 producer's own updaters in the same graph
-([ADR 0067](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0067-portfolio-runs-in-parallel/)).
+([ADR 0067](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0067-portfolio-runs-in-parallel/)).
 
 ### Changed
 
@@ -563,18 +579,18 @@ producer's own updaters in the same graph
 ## [6.1.0] - 2026-11-24
 
 Minor release 6.1.0, with breaking changes. Every portfolio keeps a ledger
-([ADR 0065](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0065-every-portfolio-keeps-a-ledger/)):
+([ADR 0065](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0065-every-portfolio-keeps-a-ledger/)):
 `PortfolioEngine` books every portfolio, and its published weights and values are
 projections of the ledger. A portfolio refuses to run while it holds an asset with an
 event nothing books. Every portfolio of a tick runs in one MetaTables invocation, which runs
 what they share once
-([#133](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/133)).
+([#133](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/133)).
 
 ### Added
 
 - **`run_portfolios`: every portfolio of a tick in one MetaTables run**
   (`msm_portfolios.recipes`,
-  [#133](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/133)). The
+  [#133](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/133)). The
   portfolios' `PortfolioEngine`s are the heads of one `run_updaters` call (MetaTables ADR
   0031), so a dependency several of them share (prices, calendar events, a strategy's or a
   signal's input) runs once, before every node that reads it. Then each portfolio publishes
@@ -584,7 +600,7 @@ what they share once
   the preflight refused, whose node or a dependency it needs failed, or whose publication
   failed; a failure never stops the others. It reads the signals' bounds in one call, and
   a portfolio's first rebalance is what its weights' publication says
-  ([#135](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/135)).
+  ([#135](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/135)).
 
 - **Asset types list their events.** `AssetType.event_types` (column `event_types` of
   `ms_markets__assettype`, revision `0038`) names the events an asset of the type can have.
@@ -676,13 +692,13 @@ what they share once
   (required, timezone-aware) is the time of the signal's one observation. It was always
   2018-01-02, so a portfolio whose prices start later had no price to size its rebalance
   with and refused to run
-  ([#134](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/134)). The
+  ([#134](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/134)). The
   time is part of the signal uid, so every `FixedWeights` signal uid changes, and the
   identity of every portfolio built on one. The equal-weights example states its weights
   after its first close and now publishes its weights and values, and so does the account
   workflow built on it.
 - **A publish reads once before it writes**
-  ([#135](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/135)).
+  ([#135](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/135)).
   `publish` reads the key's registry row, its series' bounds and whether its rows' assets
   are registered in one statement, and reads the stored rows only where a row is at or
   before the key's last stored time. `publish(new_only=True)` leaves those rows out without
@@ -690,14 +706,14 @@ what they share once
   way and read no bounds of their own. A run of the equal-weights example made 163
   requests instead of 189.
 - **A run writes a signal's metadata and the `Portfolio` row only when they change**
-  ([#136](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/136)).
+  ([#136](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/136)).
   `SignalWeights.run()` reads the signal's `SignalMetadata` row and writes it only when it
   is missing or its description changed (`ensure_signal_metadata`, which
   `publish_signal_weights` uses too). `PortfolioValues` no longer writes the signal's
   metadata again, and writes the `Portfolio` row only when its signal or price column
   changes. A second run of the equal-weights example made 101 requests instead of 108.
 - **A portfolio run reads each calendar once**
-  ([#137](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/137)).
+  ([#137](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/137)).
   `run_portfolios` runs inside `msm.api.calendars.calendar_reads()`: in it a calendar's
   row, session rules and exceptions are each read once, and `Calendar.sessions`, `dates`
   and `is_business_day` compute from that one definition, every exception included.
@@ -708,7 +724,7 @@ what they share once
   example made 87 requests instead of 101, 4 of them for the calendar instead of 11.
 - **A first run with a computed signal starts where the signal does, and reads only its
   calendar's events**
-  ([#138](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/138)). A
+  ([#138](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/138)). A
   signal that computes its weights publishes in the rebalance's update, so on a first run
   the preflight found no observation and the rebalance started at `OFFSET_START`
   (2018-01-01). `PortfolioRebalance` now starts a first run at the first observation the
@@ -718,7 +734,7 @@ what they share once
   equal-weights example made 135 requests instead of 147: its calendar events took one
   read instead of 13 pages of 6,499 rows.
 - **A portfolio run looks its MetaTables runtime up once**
-  ([#140](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/140)).
+  ([#140](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/140)).
   Every Markets statement asked MetaTables for its runtime, to compile for its DataSource
   and SQL dialect; a local API answers each time. `run_portfolios` runs inside
   `msm.repositories.base.one_runtime_lookup()`: the first statement asks, and every later
@@ -728,7 +744,7 @@ what they share once
   them from Markets inside the run; the rest are MetaTables' own (MetaTables#162) and the
   example's setup before the run.
 - **A portfolio run reads each table's rows once**
-  ([#139](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/139)).
+  ([#139](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/139)).
   `run_portfolios` runs inside `msm_portfolios.time_index.portfolios.run_rows.run_rows()`,
   in which a node keeps the rows it read for the nodes after it. The rebalance reads the
   valuation source once, from the ledger's initial state to the source's last row (to its
@@ -764,8 +780,8 @@ what they share once
 
 Major release 6.0.0. An order has its own row, and a batch's orders, their states, events
 and trades are written in two requests, with no updater run
-([ADR 0064](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0064-an-order-has-its-own-row/),
-[#131](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/131)).
+([ADR 0064](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0064-an-order-has-its-own-row/),
+[#131](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/131)).
 
 ### Added
 
@@ -783,7 +799,7 @@ and trades are written in two requests, with no updater run
   (`order_states`, `order_events`, `trades`, `failed`). Trades of an order written by an
   earlier call go in `trades=[...]`.
 - Both calls write every row they may and list the others in `failed`, as the bulk
-  deletes do ([#128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+  deletes do ([#128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
 - **`msm.time_index.execution.upgrade`**: `order_uid_for_identifier` and
   `orders_from_legacy_states` map an application's pre-6.0.0 orders exactly as revision
   `0037` maps Markets' own, so it can give them `Order` rows (`Order.upsert_many`) before
@@ -830,25 +846,25 @@ neutral placeholders, and its copies of those skills are refreshed. No code chan
 ## [5.3.0] - 2026-11-23
 
 Minor release 5.3.0, with breaking changes. An account target no longer states an amount
-([ADR 0061](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0061-retire-constant-notional-exposure/)),
+([ADR 0061](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0061-retire-constant-notional-exposure/)),
 and every bulk delete deletes what may go, in one transaction, and reports the rest
 instead of refusing the selection with `409`
-([#127](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/127),
-[#128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+([#127](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/127),
+[#128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
 Portfolios can be retired, and signals ended, several in one call
-([#124](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/124),
-[#126](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/126)).
+([#124](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/124),
+[#126](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/126)).
 
 ### Added
 
 - **End several signals in one call**
-  ([#126](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/126)).
+  ([#126](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/126)).
   `SignalMetadata.end_many(signal_uids)` and the recipe `end_signals(signal_uids)` end
   every signal that may go, its weights and its metadata row, in one row operation and one
   transaction. A signal that is missing, that the caller does not manage, or that a
   portfolio names is listed in `failed` with the reason and never stops the others.
 - **Retire several portfolios in one call**
-  ([#124](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/124)).
+  ([#124](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/124)).
   `POST /api/v1/portfolio/bulk-retire/` and `MarketsClient.bulk_retire_portfolios`
   retire every selected portfolio that may be retired in one update, which checks each
   portfolio's current targets in the same statement, and one read after it. A portfolio
@@ -858,7 +874,7 @@ Portfolios can be retired, and signals ended, several in one call
 ### Removed
 
 - **Breaking: an account target no longer states an amount**
-  ([ADR 0061](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0061-retire-constant-notional-exposure/)).
+  ([ADR 0061](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0061-retire-constant-notional-exposure/)).
   `constant_notional_exposure` is retired. It set a fund back to its amount at every
   sync, so the fund's gains went to the account and its losses were refilled from it. A
   portfolio row states `weight_notional_exposure`; an asset row states
@@ -879,7 +895,7 @@ Portfolios can be retired, and signals ended, several in one call
   ([MetaTables#147](https://github.com/mainsequence-projects/MetaTables/issues/147)), and
   keeps values, indexes and checks through a SQLite table rebuild.
 - **Breaking: the portfolio bulk delete deletes what may go and reports the rest**
-  ([#127](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/127)).
+  ([#127](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/127)).
   `POST /api/v1/portfolio/bulk-delete/` no longer refuses the selection with `409` when
   one portfolio is missing or refused. It deletes every portfolio that may go, together in
   one transaction instead of one per portfolio, and answers `200` with each deleted
@@ -888,7 +904,7 @@ Portfolios can be retired, and signals ended, several in one call
   `MarketsClient.bulk_delete_portfolios` no longer raises `MarketsConflictError` for a
   refused portfolio.
 - **Breaking: every bulk delete deletes what may go and reports the rest**
-  ([#128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+  ([#128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
   `POST /api/v1/account/bulk-delete/`, `/asset-category/bulk-delete/` and
   `/portfolio-group/bulk-delete/` no longer refuse the selection with `409` when one row
   is missing or refused. They delete every selected row that may go, together in one
@@ -899,7 +915,7 @@ Portfolios can be retired, and signals ended, several in one call
   they use goes with them. Preflights answer `allowed: true` when at least one row can be
   deleted. `msm.api.http.blocked_preflight_detail` is removed.
 - **Breaking: in-process target writes refuse a field a row does not have**
-  ([ADR 0061](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0061-retire-constant-notional-exposure/)).
+  ([ADR 0061](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0061-retire-constant-notional-exposure/)).
   `build_target_positions_frame`, `validate_target_positions_frame` and the
   `TargetPositions` updater raise `ValueError` for a key that is not a
   `TargetPositionsStorage` column, as the API already answered `422`. Before, they
@@ -909,7 +925,7 @@ Portfolios can be retired, and signals ended, several in one call
 ### Fixed
 
 - **A portfolio's first run no longer runs out of time reading its bars**
-  ([#123](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/123)).
+  ([#123](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/123)).
   `InterpolatedPrices` read the source bars 500 rows a page, one request after another,
   under the one 60-second deadline a read has. A page takes about the same time however
   many rows it holds, so the deadline limits requests, not rows. An asset new to the
@@ -922,9 +938,9 @@ Portfolios can be retired, and signals ended, several in one call
 
 Minor release 5.2.0, with breaking changes to rebalance strategies. Strategies with
 their own bars size each order at the decision and pay for it with cash
-([#90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90)), and
+([#90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90)), and
 the sized strategies require `total_notional`
-([#113](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/113)).
+([#113](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/113)).
 The identities of these strategies, and of the portfolios that use them, change. It
 adds a strategy's `signal_lifetime`, and fixes large PostgreSQL position writes,
 intraday upsampling, the start of a calendar or portfolio in a shared table, incomplete
@@ -933,7 +949,7 @@ reads and asset-category reads. No migration.
 ### Added
 
 - **A signal older than the strategy's lifetime is disregarded**
-  ([#114](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/114)).
+  ([#114](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/114)).
   Every rebalance strategy has `signal_lifetime`, for example 30 minutes or 20 days.
   An event acts only on the latest signal, and not at all once that signal is older
   than the lifetime, counted from its `time_index`; there is no fallback to an earlier
@@ -944,7 +960,7 @@ reads and asset-category reads. No migration.
 ### Changed
 
 - **Breaking: strategies with their own bars size the order at the decision and pay for
-  it with cash** ([#90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90)).
+  it with cash** ([#90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90)).
   `TimeWeighted`, `VolumeParticipation`, `LiquidityConstrained` and
   `TrailingAverageDailyVolumeParticipation` fix each order once, with each asset's last
   bar before the earliest moment, and each bar fills a slice of it. They have the
@@ -957,7 +973,7 @@ reads and asset-category reads. No migration.
   strategies and of the portfolios that use them. `apply_event` is replaced by
   `bar_slices`.
 - **Breaking: a sized strategy is given its size**
-  ([#113](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/113)).
+  ([#113](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/113)).
   `VolumeParticipation`, `LiquidityConstrained` and
   `TrailingAverageDailyVolumeParticipation` no longer default `total_notional` to
   50,000,000: a configuration without it is refused with a `ValidationError` naming
@@ -971,14 +987,14 @@ reads and asset-category reads. No migration.
 ### Fixed
 
 - **PostgreSQL writes a holdings or target snapshot of 10,000 positions**
-  ([#112](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/112)).
+  ([#112](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/112)).
   `POST /api/v1/account/{account_uid}/add-holdings/` refused more than 3,951 positions
   and `add-target-positions` more than 2,846 asset positions, with a `502`: each bound a
   value for every column of every row, and the statement passed MetaTables' 1,000,000
   characters of SQL. Both now send their positions as one JSONB parameter, as the
   allocation write does since 5.0.0, and store the same rows. SQLite was not affected.
 - **Intraday bars upsampled to a longer frequency are bars of that frequency**
-  ([#117](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/117)).
+  ([#117](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/117)).
   `InterpolatedPrices` raised `KeyError: "['interpolated'] not in index"` for 1-minute
   bars upsampled to 5 or 15 minutes. For 5 → 15 and 15 → 60 minutes it wrote the source
   bars unaggregated, and other pairs gave overlapping windows, one per source bar, the
@@ -987,14 +1003,14 @@ reads and asset-category reads. No migration.
   open, high, low, close, summed volume and trade count, volume-weighted VWAP, and
   `interpolated` only when every source bar in it was filled forward.
 - **A calendar's events in a shared table start from its own events**
-  ([#119](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/119)).
+  ([#119](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/119)).
   One `PortfolioCalendarEventsTS` table holds every calendar's events. A calendar's
   first run started after the table's latest event, another calendar's, so its earlier
   sessions were never written, and nothing said so. `PortfolioCalendarEvents` now
   continues each event type of its calendar and session label after that type's own
   latest event, and starts at `OFFSET_START` when it has none.
 - **A new portfolio in a shared rebalance-state table starts at its own first rebalance**
-  ([#118](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/118)).
+  ([#118](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/118)).
   A producer keeps one rebalance-state table for all its portfolios. A portfolio with no
   row yet took the table's latest time as its own and started after it: it wrote
   nothing, or a history cut to after another portfolio's last rebalance, and reported no
@@ -1002,7 +1018,7 @@ reads and asset-category reads. No migration.
   `PortfolioAnalytics` had the same fallback and now reads its portfolio's and
   analysis's progress.
 - **A read that cannot answer every row reaches an API caller typed**
-  ([#115](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/115)).
+  ([#115](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/115)).
   `IncompleteReadError` answered a bare `500` with a plain-text body. It now answers
   `503` with `Retry-After` and `error_type` `IncompleteReadError`. When the read was the
   answer of a write that had committed, such as a target or holdings write past one
@@ -1011,7 +1027,7 @@ reads and asset-category reads. No migration.
   telling them apart.
 - **Asset-category reads answer every member, and the asset, category and index lists
   page past 500 rows**
-  ([#116](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/116)).
+  ([#116](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/116)).
   `msm.services.asset_master_lists` read at most 500 rows and sorted, filtered and sliced
   them in Python. A category of 1,101 assets answered 500 members in its record and 500
   as `number_of_assets` on `GET /api/v1/asset-category/{uid}/`, and writing its record
@@ -1031,13 +1047,13 @@ reads and asset-category reads. No migration.
 
 Minor release 5.1.0: an account's target history in one call, one round trip fewer
 behind a target write and a registration, and each request's MetaTables operations in
-the log ([#94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)).
+the log ([#94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)).
 No migration.
 
 ### Added
 
 - **An account's target history in one call**
-  ([#94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)):
+  ([#94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)):
   `GET /api/v1/account/{account_uid}/target-positions/history/`
   (`listAccountTargetPositionsHistory`), its discovery route and
   `MarketsClient.account_target_positions_history`. It pages up to 50 snapshots, latest
@@ -1046,7 +1062,7 @@ No migration.
   inactive target allocation, so a clear is an empty snapshot followed by what it
   cleared.
 - **The MetaTables operations of each request in the log**
-  ([#94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)): a line
+  ([#94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)): a line
   `MetaTables operations=N METHOD ROUTE status=S duration_ms=D` for each request that
   sent any, and `metatables_operations` in the fields the platform launcher copies into
   its completion line.
@@ -1054,7 +1070,7 @@ No migration.
 ### Changed
 
 - **One round trip fewer behind a target write and a registration**
-  ([#94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)):
+  ([#94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)):
   - `POST /api/v1/account/{account_uid}/add-target-positions/` sends two MetaTables
     operations, was three: the transaction that writes the snapshot also reads it back.
     The write and that read now share one 15-second deadline, and a read that fails
@@ -1072,16 +1088,16 @@ No migration.
 ## [5.0.0] - 2026-11-22
 
 Breaking release 5.0.0. It finishes
-[ADR 0048](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0048-time-index-vocabulary-rename/):
+[ADR 0048](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0048-time-index-vocabulary-rename/):
 the pre-3.0 names that 4.0.0 was to remove, and the pre-3.0 UID columns, are gone
-([#107](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/107)). It also
+([#107](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/107)). It also
 stops copying Markets tables into producers' metadata
-([#108](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/108)), and
+([#108](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/108)), and
 Markets' namespace and table names can no longer be overridden: a sandbox is a separate
-database ([#109](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/109)).
+database ([#109](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/109)).
 An interpolated-price table is its producer's own, with one name in every Environment, and
 the time-index and portfolio-contract instance factories have no default namespace, app or
-base ([#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)).
+base ([#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)).
 `configured_index_values_storage` keeps its defaults.
 Read "Upgrading" at the end of this entry.
 
@@ -1121,7 +1137,7 @@ Read "Upgrading" at the end of this entry.
   holds it, and the revision of a rebalance strategy that declares it. Keyword-constructed
   hashes, signal uids and portfolio configuration hashes don't change.
 - **Breaking: `InterpolatedPrices` writes the table its producer declares**
-  ([#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)).
+  ([#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)).
   It requires `output_table=` and refuses a class of another contract, key or cadence, and
   a table registered with another cadence. The table is an instance of
   `InterpolatedPricesTS` built with
@@ -1135,7 +1151,7 @@ Read "Upgrading" at the end of this entry.
   sources with one physical name in different data sources or schemas, interpolated by one
   app with one configuration, get one table name.
 - **Breaking: the instance factories require their owner**
-  ([#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)).
+  ([#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)).
   `configured_time_index_instance`, `configured_contract_instance_storage` and its three
   portfolio factories require `namespace`, `storage_app` and `base`, and refuse an empty
   value. An omitted namespace was `mainsequence.markets`, an omitted app `ms_markets` and
@@ -1145,7 +1161,7 @@ Read "Upgrading" at the end of this entry.
   or cadence, for example), which silently shared the first one's table. The identities of
   instances that already passed all three are unchanged.
 - **Fewer MetaTables round trips behind an account's target and holdings**
-  ([#94](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/94)). Each
+  ([#94](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/94)). Each
   MetaTables request is a round trip, so these requests now join in one select what
   they read one table at a time. Their answers are the same, apart from the fixes to
   these reads under "Fixed".
@@ -1199,13 +1215,13 @@ Read "Upgrading" at the end of this entry.
   `build_delete_account_with_portfolios_operation`, take `row_counts`, the counts
   `read_account_delete` answers.
 - **Breaking: the examples write only to MetaTables' local SQLite runtime**
-  ([#109](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/109)). Each
+  ([#109](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/109)). Each
   one that writes, and each example migration provider, selects the local API
   (`configure_local_client()`) before it imports client models. It refuses before its first
   write unless the runtime reports `local_mode` and the SQLite dialect, or when the process
   sends Markets row operations to the Markets API.
 - **Breaking: the OpenFIGI Index helpers take the Index's value format**
-  ([#110](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/110)).
+  ([#110](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/110)).
   `upsert_index_from_openfigi_result` and `register_index_from_figi` require
   `value_format`, and `register_index_future_from_figis` requires
   `underlying_index_value_format`. There is no default, since OpenFIGI does not supply it.
@@ -1216,7 +1232,7 @@ Read "Upgrading" at the end of this entry.
 ### Removed
 
 - **Breaking: the identity of interpolated-price tables by source UID**
-  ([#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)):
+  ([#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)):
   `configured_interpolated_prices_storage`, `interpolated_prices_output_table_name`,
   `interpolated_prices_storage_identity_components`, their four
   `INTERPOLATED_PRICES_*_COMPONENT` constants, the `storage_namespace`, `storage_app` and
@@ -1258,7 +1274,7 @@ Read "Upgrading" at the end of this entry.
   `__renamed_columns__` are gone.
 - `msm rename-preflight` and `msm_cli.rename_preflight`, the 3.0 upgrade scanner.
 - **Breaking: `MSM_AUTO_REGISTER_NAMESPACE`**
-  ([#109](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/109)). It
+  ([#109](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/109)). It
   renamed Markets' tables for a sandbox in a shared database, could not migrate the schema
   it named, and overrode the namespace a producer declares. ms-markets reads no environment
   for a namespace: `msm.settings.markets_namespace()` answers its argument or
@@ -1267,7 +1283,7 @@ Read "Upgrading" at the end of this entry.
   `msm.base`, with the table-name and version-table suffix and
   `msm_migrations/versions/mainsequence_examples`.
 - **Breaking: the override of Markets' own namespace**
-  ([#109](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/109)):
+  ([#109](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/109)):
   `msm.bootstrap.configure_metatable_namespace`, the `namespace=` argument of
   `start_engine`, `attach_schemas` and `attach_pricing_schemas`, and the `namespace` of
   `MarketsRuntime`, `PricingRuntime`, `MarketsRepositoryContext` and
@@ -1279,13 +1295,13 @@ Read "Upgrading" at the end of this entry.
   the issue lists as its open decision.
 - **Breaking:** `msm.storage_instances.markets_reference_table`, which put a Markets table
   into a producer's metadata as a key-only stand-in
-  ([#108](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/108)). A key
+  ([#108](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/108)). A key
   to Markets passes the column object instead.
 
 ### Fixed
 
 - **A producer's autogenerated migration changes only the producer's tables**
-  ([#108](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/108)). The
+  ([#108](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/108)). The
   instance factories put a key-only copy of each Markets table an instance references into
   the producer's metadata. With `target_metadata=Base.metadata`, as the
   `metatable_migrations` skill shows, the producer's revision then dropped those tables'
@@ -1297,14 +1313,14 @@ Read "Upgrading" at the end of this entry.
   Index example does the same instead of copying the Index table. This changes no table,
   name, identifier, storage identity or key, so it needs no revision of existing tables;
   interpolated-price tables are replaced by
-  [#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95).
+  [#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95).
 - **The equal-weight example can create its table**
-  ([#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)).
+  ([#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)).
   Its preparation step stopped before any revision: its dynamic provider shared Markets'
   history, so MetaTables refused to autogenerate. The example now declares the table on
   its own base and has its own provider and one committed revision.
 - **The extension guidance puts a project's tables on the project's own base**
-  ([#108](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/108)). Three
+  ([#108](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/108)). Three
   skills, three knowledge pages, tutorial 5 and the custom asset-details example still
   declared them on `MarketsBase`, while the `metatable_migrations` skill targets the
   project's own base. A project following both could not migrate its tables: its upgrade
@@ -1358,12 +1374,12 @@ Read "Upgrading" at the end of this entry.
   time lost its UTC offset and the request failed with
   `Timestamps require a UTC offset.`
 - **Registering an Index from OpenFIGI works**
-  ([#110](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/110)).
+  ([#110](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/110)).
   The three helpers raised a `ValidationError`, since they passed neither
   `calculation_method` nor `value_format`. A new Index is now `custom`, and an existing
   one keeps its `calculation_method`.
 - **Examples that stopped before their end**
-  ([#110](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/110)).
+  ([#110](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/110)).
   - The examples that write an Index pass both fields and attach the tables `Index`
     requires, and the bond example attaches `AssetPricingDetailsStorage`. The futures and
     curves guides and the curve-building skill show both fields.
@@ -1382,7 +1398,7 @@ Read "Upgrading" at the end of this entry.
   dropped columns.
 - **Replace every pre-3.0 name first.** An old import now raises `ModuleNotFoundError` or
   `ImportError`. A payload, request or write with an old field is refused, and a row
-  constructor ignores one. [Upgrading To 3.0](https://mainsequence-projects.github.io/MainSequenceMarkets/upgrading-to-3/)
+  constructor ignores one. [Upgrading To 3.0](https://mainsequence-markets.github.io/MainSequenceMarkets/upgrading-to-3/)
   lists each name and its replacement. `getattr(obj, "<old name>", default)` raises
   nothing: it returns the default.
 - **Key a producer's own tables to Markets by column object.** On a producer's own base,
@@ -1407,7 +1423,7 @@ Read "Upgrading" at the end of this entry.
   `MSM_AUTO_REGISTER_NAMESPACE` now addresses Markets' real table names, so it reads and
   writes the real tables of whichever database it selects. Use MetaTables' local SQLite
   runtime or another separate database, and see
-  [Namespaces and sandboxes](https://mainsequence-projects.github.io/MainSequenceMarkets/concepts/#namespaces-and-sandboxes).
+  [Namespaces and sandboxes](https://mainsequence-markets.github.io/MainSequenceMarkets/concepts/#namespaces-and-sandboxes).
   Suffixed tables and catalog rows an older release left are not touched.
 - **Declare a producer's namespace directly.** A module that imports
   `markets_configured_namespace` or `markets_auto_register_namespace` fails to import, so
@@ -1446,7 +1462,7 @@ Read "Upgrading" at the end of this entry.
   and storage identity stay. Other values name another table, and no row moves to it: a
   table built by omission was named with `mainsequence.markets` and `ms_markets`.
 - **Declare and migrate a new table for each interpolation configuration**
-  ([#95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)),
+  ([#95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)),
   in this order, in each project that runs `InterpolatedPrices`:
   1. declare it with `configured_time_index_instance(InterpolatedPricesStorage, ...)`:
      the project's namespace, storage app and base, the key from
@@ -1497,7 +1513,7 @@ Read "Upgrading" at the end of this entry.
   `tests/support/markets_runtime.serve_runtime`. Before, most stand-ins ignored their
   models, so a row class whose tables the runtime cannot resolve passed every test and
   failed in a deployed API, as the series did in 4.2.0
-  ([#103](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/103)).
+  ([#103](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/103)).
   `tests/identity/test_runtime_tables_resolve.py` resolves the `__required_tables__` of
   every row class in `msm`, `msm_portfolios` and `msm_pricing`, and every
   `resolve_runtime(models=...)` in their source that writes its models out, whether a
@@ -1506,7 +1522,7 @@ Read "Upgrading" at the end of this entry.
 ### Fixed
 
 - **The calendar-link tests no longer fail after the remote-backend bulk test on the same
-  worker** ([#105](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/105)).
+  worker** ([#105](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/105)).
   `test_bulk_count_and_ordering_run_remotely` replaced `msm.repositories.crud.search_model`
   for the whole test, and `msm.services.asset_calendars`, first imported during it, kept
   the stub for the rest of the process. Each stub now covers only the call that reads it.
@@ -1526,7 +1542,7 @@ Read "Upgrading" at the end of this entry.
 ### Fixed
 
 - **The three published series work through a Markets API and after `start_engine`**
-  ([#103](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/103)).
+  ([#103](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/103)).
   Since 4.2.0, every `SignalWeightsSeries`, `PortfolioWeightsSeries` and
   `PortfolioValuesSeries` operation, and `SignalMetadata.delete` and `end`, failed with
   `ValueError: Unknown markets MetaTable model 'PortfolioWeightsStorage'` (or
@@ -1561,7 +1577,7 @@ Read "Upgrading" at the end of this entry.
 ### Fixed
 
 - **A statement MetaTables rejects as invalid answers `500`, not `502`**
-  ([#87](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/87)). When
+  ([#87](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/87)). When
   MetaTables refuses a statement the Markets API compiled, with
   `compiled_sql_database_error` or a code of its checks before the statement runs
   (`invalid_sql`, `empty_sql`, `invalid_sql_parameters`, ...), the fault is the Markets
@@ -1573,7 +1589,7 @@ Read "Upgrading" at the end of this entry.
   missing table, a conflict) still answer `502` and failures `503`, as
   `MarketsUpstreamError`.
 - **A Markets API in local mode records and checks managers again**
-  ([#101](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/101)). In
+  ([#101](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/101)). In
   4.2.0 it answered `500` to every operation that needs the acting manager: creating or
   upserting a portfolio or signal, `publish`, `delete_after`, deleting a portfolio or
   signal, and `assign_manager`. A local request carries no caller assertion, and
@@ -1584,7 +1600,7 @@ Read "Upgrading" at the end of this entry.
 ## [4.2.0] - 2026-11-20
 
 This release breaks every producer of signals and portfolios
-([ADR 0060](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0060-producers-publish-markets-reads-only-its-own-tables/)).
+([ADR 0060](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0060-producers-publish-markets-reads-only-its-own-tables/)).
 
 ### Added
 
@@ -1639,7 +1655,7 @@ This release breaks every producer of signals and portfolios
     values. On SQLite, `bulk_upsert_model` sends 7,000 `Asset` rows in two batches, and
     the first batch's statements bind up to 26,212 values. Its three-statement transaction
     needed 15.6 s of CPU and ran past MetaTables' 15 s deadline; with 0.1.71 it takes
-    0.08 s ([issue 97](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/97),
+    0.08 s ([issue 97](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/97),
     [MetaTables#121](https://github.com/mainsequence-projects/MetaTables/issues/121)).
 
   The lock and `requirements.txt`, which hosted images install, select 0.1.71; no other
@@ -1649,7 +1665,7 @@ This release breaks every producer of signals and portfolios
   `PortfolioAnalyticsStorage`, `PortfolioEventLedgerStorage`, `PortfolioStateStorage` and
   `PortfolioCashFlowsStorage` gain `(portfolio_identifier, time_index)`, the index revision
   0026 gave `PortfolioWeightsStorage`
-  ([issue 96](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/96)).
+  ([issue 96](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/96)).
   Counting, reading and deleting one portfolio's rows reads that portfolio's rows instead
   of the whole table, and so does the `RESTRICT` check when a portfolio row is deleted.
   Apply the migration. On an ordinary table it builds the index in the upgrade's
@@ -1676,10 +1692,10 @@ This release breaks every producer of signals and portfolios
   runtime backend it deleted only the portfolio row, none of its seven datasets, and the
   first `RESTRICT` key from any of them refused it. Core `msm` cannot run the full delete,
   which lives in `msm_portfolios`
-  ([ADR 0019](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0019-msm-portfolios-package-boundary/)).
+  ([ADR 0019](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0019-msm-portfolios-package-boundary/)).
   Delete a portfolio through `DELETE /api/v1/portfolio/{uid}/` or
   `POST /api/v1/portfolio/bulk-delete/`
-  ([ADR 0049](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0049-portfolio-lifecycle-and-account-history/)).
+  ([ADR 0049](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0049-portfolio-lifecycle-and-account-history/)).
 - **`msm.services.delete_portfolio`, `msm.repositories.delete_portfolio` and
   `msm.repositories.build_delete_portfolio_operation`**, unused one-row portfolio deletes.
 - **Breaking:** `PortfolioDatasetAvailabilityTable` and `SignalMetadata.meta_table_uid`
@@ -1703,7 +1719,7 @@ This release breaks every producer of signals and portfolios
   its rebalance state, analytics, event ledger, state or cash flows, or from another
   application's instance, then refused the row with a `409` that the preflight had not
   predicted, and the portfolio survived without its weights and values
-  ([issue 93](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/93)). The
+  ([issue 93](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/93)). The
   delete now removes the portfolio's rows in all seven datasets and then the row as one
   MetaTables statement list, in one transaction; the last statement is guarded, so a
   portfolio that vanished in between answers `404` and one renamed in between `409`.
@@ -1732,8 +1748,8 @@ This release breaks every producer of signals and portfolios
   took minutes: each step was its own MetaTables request, about 2 s per statement and
   about 14 s for each delete impact, and the delete read the account, counted its rows
   and asked for the impact
-  ([issue 91](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/91),
-  [ADR 0050](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0050-account-deletion/)).
+  ([issue 91](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/91),
+  [ADR 0050](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0050-account-deletion/)).
   - One read answers whether the account exists, its rows per table and the rows of
     other accounts that block it; one transaction deletes it. The delete no longer asks
     MetaTables for its impact: only `POST /api/v1/account/bulk-delete/preflight/` does,
@@ -1778,7 +1794,7 @@ This release breaks every producer of signals and portfolios
   `portfolio_identifier`, so each count read its table in full, once per portfolio; the
   account delete's read with `delete_portfolios` did the same, and
   `POST /api/v1/portfolio/bulk-delete/` ran the read twice
-  ([issue 96](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/96)).
+  ([issue 96](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/96)).
   - Revision 0031 gives those six tables the index (see Changed), so each count reads only
     its portfolio's rows. For five portfolios of 2,520 days on 500 assets the read took
     0.43 s instead of 1.51 s, and for a portfolio with 0.4 % of the rows 9 ms instead of
@@ -1796,7 +1812,7 @@ This release breaks every producer of signals and portfolios
 
 - **Breaking: a trade happens only at a price observed at the trade's time.** A rebalance
   was recorded at the signal's own time, weekends, nights and holidays included, and no
-  strategy checked that a price was observed when it traded ([issue 89](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/89), [ADR 0058](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0058-trade-at-the-next-observed-price/)). Prices are
+  strategy checked that a price was observed when it traded ([issue 89](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/89), [ADR 0058](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0058-trade-at-the-next-observed-price/)). Prices are
   stamped at the moment they were observed. For every rebalance strategy:
   - the earliest moment is the strategy's moment (the signal for `ImmediateSignal`, the
     selected open or close for `CalendarEventSignal`) while the portfolio's calendar is in
@@ -1868,7 +1884,7 @@ This release breaks every producer of signals and portfolios
   (observed price strictly after the signal, at or after the earliest moment, in session)
   are not settings. A fixed amount is refused without `accounting_configuration`.
 - **Breaking: the portfolio's currency and FX source are on the build configuration**
-  ([ADR 0059](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0059-portfolio-currency-fx-and-drifting-weights/)).
+  ([ADR 0059](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0059-portfolio-currency-fx-and-drifting-weights/)).
   `PortfolioBuildConfiguration.valuation_asset_identifier` is required and replaces
   `PortfolioAccountingConfiguration.valuation_asset_identifier`;
   `PortfolioEngine.calculate_backtest` takes it as an argument. The optional
@@ -1938,7 +1954,7 @@ This release breaks every producer of signals and portfolios
   `require_observed_price_column`, `ExecutionPolicy` and `PriceConversion`** in
   `msm_portfolios.rebalance_strategy`, and `recorded_fills` in
   `msm_portfolios.time_index.portfolios.accounting`.
-- **[ADR 0058](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0058-trade-at-the-next-observed-price/)**
+- **[ADR 0058](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0058-trade-at-the-next-observed-price/)**
   records the rule. It amends ADR 0040's immediate mode and extends ADR 0056, decision 7.
 
 ### Removed
@@ -1956,7 +1972,7 @@ This release breaks every producer of signals and portfolios
   refused. `unregister_portfolio_datasets` failed the same way when it unbound a signal.
   `update_model` now writes exactly the values it is given: `None` sets the column to SQL
   `NULL`, JSON columns included
-  ([issue 87](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/87)).
+  ([issue 87](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/87)).
 
 ## [4.0.1] - 2026-11-17
 
@@ -1969,7 +1985,7 @@ This release breaks every producer of signals and portfolios
   `moved`, `unchanged`, `kept` (with `relink=False`) and `unknown`. An identifier no asset
   has is reported, not refused. Linking was one `AssetCalendar.upsert` for each asset, or
   `upsert_many` rows built from asset uids
-  ([ADR 0057](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0057-asset-calendar-links-in-bulk-and-at-registration/)).
+  ([ADR 0057](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0057-asset-calendar-links-in-bulk-and-at-registration/)).
 - **A registration may name the asset's trading calendar.** Every payload that writes an
   asset takes an optional `calendar_identifier` or `calendar_uid`: `Asset.create`,
   `Asset.upsert`, `Asset.upsert_many`, `CurrencySpot.upsert` and `upsert_many`,
@@ -1999,12 +2015,12 @@ This release breaks every producer of signals and portfolios
 ## [4.0.0] - 2026-11-17
 
 This release changes how calendars are stored
-([ADR 0055](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0055-calendars-as-rules-and-exceptions/)). It removes three tables,
+([ADR 0055](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0055-calendars-as-rules-and-exceptions/)). It removes three tables,
 their row classes and sixteen routes, and changes the arguments of
 `Calendar.create_from_pandas_calendar`. Read "Upgrading" at the end of this entry.
 
 It also links each asset to a stored calendar
-([ADR 0056](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0056-asset-trading-calendar-link/)). Price bars are computed from
+([ADR 0056](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0056-asset-trading-calendar-link/)). Price bars are computed from
 that calendar and no longer from a calendar name typed into the asset scope. **After the
 upgrade no price update runs until its assets are linked.**
 
@@ -2128,7 +2144,7 @@ upgrade no price update runs until its assets are linked.**
   row per day of the range in a single statement, which MetaTables refused once it passed
   1,000,000 characters, after the `Calendar` row had already been written. A calendar is now
   about 12 exception rows a year, written in one transaction with its header
-  ([issue 83](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/83)).
+  ([issue 83](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/83)).
 - **A bulk upsert of a long list was refused, and nothing was written.** `bulk_upsert_model`
   compiled every row into one statement, and MetaTables refuses a statement of more than
   1,000,000 characters: about 5,500 `Asset` rows or 2,300 `CalendarException` rows. It now
@@ -2136,7 +2152,7 @@ upgrade no price update runs until its assets are linked.**
   class and the calendar bulk-upsert routes take a list of any length. Each statement is
   its own transaction: when one fails, the rows of the statements before it stay written,
   and calling again with the same list finishes the write
-  ([issue 84](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/84)).
+  ([issue 84](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/84)).
 - **A bulk upsert of more than 1,000 rows did not return every row.** MetaTables returns at
   most `max_rows` rows of a statement, 1,000 unless the context says otherwise, and writes
   the rest without returning them. On SQLite the call raised `KeyError` and wrote nothing.
@@ -2145,7 +2161,7 @@ upgrade no price update runs until its assets are linked.**
   answers `502` when MetaTables, or another API the deployment calls, refused the call and
   `503` when it failed or could not be reached, with `error_type` `UpstreamApiError`, the
   status it answered with and the reason it gave
-  ([issue 84](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/84)).
+  ([issue 84](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/84)).
 
 ### Upgrading
 
@@ -2208,7 +2224,7 @@ upgrade no price update runs until its assets are linked.**
   lists it. A packaging test walks the modules the API and the migration Job can reach,
   imports inside functions included, and fails when one imports a package `requirements.txt`
   does not pin
-  ([issue 81](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/81)).
+  ([issue 81](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/81)).
 
 ## [3.8.2] - 2026-11-17
 
@@ -2243,7 +2259,7 @@ upgrade no price update runs until its assets are linked.**
   `configured_signal_weights_storage` and `configured_portfolio_weights_storage` declare
   the same index; **a provider adds it to its existing instances in a revision of its
   own**. The last-row-per-asset read still reads the whole history of the series it asks
-  for ([issue 77](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/77)).
+  for ([issue 77](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/77)).
 
 ## [3.8.0] - 2026-11-15
 
@@ -2257,7 +2273,7 @@ upgrade no price update runs until its assets are linked.**
   whole set (an asset the previous one held is written at `0`), several observations are
   one write, unknown assets and naive times are refused, and an observation at or before
   the last stored time is refused instead of being dropped without a word
-  ([issue 75](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/75)).
+  ([issue 75](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/75)).
 
 ## [3.7.1] - 2026-11-15
 
@@ -2268,16 +2284,16 @@ upgrade no price update runs until its assets are linked.**
   (datetime, date, uuid, decimal ...) before the statement is built, so keyword values and
   payload mappings that arrive as JSON strings, such as `OrderManager.create_batch(...)`
   through the Markets API, no longer answer 400 on a SQLite runtime
-  ([issue 73](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/73)).
+  ([issue 73](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/73)).
 
 ## [3.7.0] - 2026-11-15
 
 3.7.0 withdraws the unit account targets of 3.6.0
-([ADR 0054](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0054-account-exposure-and-sized-fund-targets/)).
+([ADR 0054](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0054-account-exposure-and-sized-fund-targets/)).
 Projects that depend on ms-markets:
-[Upgrading To 3.7](https://mainsequence-projects.github.io/MainSequenceMarkets/upgrading-to-3-7/)
+[Upgrading To 3.7](https://mainsequence-markets.github.io/MainSequenceMarkets/upgrading-to-3-7/)
 lists what to change, coming from 3.5 or from 3.6, and
-[Sizing Targets And Allocating](https://mainsequence-projects.github.io/MainSequenceMarkets/knowledge/msm/accounts/sizing_and_allocation/)
+[Sizing Targets And Allocating](https://mainsequence-markets.github.io/MainSequenceMarkets/knowledge/msm/accounts/sizing_and_allocation/)
 shows the whole flow with an example.
 
 ### Added
@@ -2285,7 +2301,7 @@ shows the whole flow with an example.
 - **A virtual fund is created when its exposure is written.** A target that names a
   portfolio creates the `VirtualFund` of that account and portfolio, in the same transaction
   as the target rows, if it does not exist
-  ([issue 71](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/71)).
+  ([issue 71](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/71)).
 - **The sync records its lines: target and assigned units for every owner.** A new table,
   `AccountAllocationLinesStorage`, has one row per sync, owner and asset. The owner is a
   virtual fund, or the account itself for a direct asset target and for what no fund takes,
@@ -2336,7 +2352,7 @@ are withdrawn.
 
 - The Markets API allocates an account's holdings to its virtual funds again, and values
   nothing to do so
-  ([ADR 0053](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0053-virtual-fund-allocation-routes-and-described-policies/)).
+  ([ADR 0053](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0053-virtual-fund-allocation-routes-and-described-policies/)).
   Targets and holdings are both in units (ADR 0052), so a request carries no price, NAV or
   valuation.
   - **Routes and client methods:**
@@ -2368,7 +2384,7 @@ are withdrawn.
 ### Changed
 
 - **Breaking:** account targets are stored in units
-  ([ADR 0052](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0052-account-targets-in-units/)).
+  ([ADR 0052](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0052-account-targets-in-units/)).
   Every `TargetPositionsStorage` row is a positive `quantity` of one asset with a
   `direction` (`1` long, `-1` short), like account holdings. A portfolio target is the
   virtual fund's unit basket: one row per asset, so `asset_uid` is required on every row
@@ -2429,7 +2445,7 @@ are withdrawn.
 
 - **Breaking:** the Markets API no longer allocates an account's holdings to its virtual
   funds (#68,
-  [ADR 0029](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0029-account-holdings-virtual-fund-allocation-policy/)
+  [ADR 0029](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0029-account-holdings-virtual-fund-allocation-policy/)
   amendment). `POST /api/v1/account/{account_uid}/virtual-fund-allocations/`
   (`allocateAccountVirtualFunds`), `MarketsClient.allocate_account_virtual_funds`, the
   `AccountVirtualFundAllocation*` wire contracts in `msm.api.accounts`,
@@ -2453,7 +2469,7 @@ are withdrawn.
 ### Fixed
 
 - Account history can no longer be deleted one row at a time under the runtime backend
-  (#66, [ADR 0049](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0049-portfolio-lifecycle-and-account-history/)).
+  (#66, [ADR 0049](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0049-portfolio-lifecycle-and-account-history/)).
   `AccountHoldingsSet`, `AccountTargetAllocation`, `PositionSet`, `VirtualFund` and
   `VirtualFundHoldingsSet` `delete` now raises `MarketsOperationUnsupported` under both
   backends and deletes nothing; before, it deleted the row locally and was refused only by a
@@ -2479,7 +2495,7 @@ are withdrawn.
     refused because another namespace's table has a key into the account tables.
 - The SQLite account-delete tests create the provider tables outside the execution
   identity. The strict `xfail` for MetaTables#105 is gone, and the API guide no longer lists
-  the limitation. [ADR 0050](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0050-account-deletion/)
+  the limitation. [ADR 0050](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0050-account-deletion/)
   carries an amendment.
 - The README, the getting-started, tutorial, release and FastAPI guides, and the migration
   pages give the MetaTables minimum as 0.1.64. The vendored skills in
@@ -2490,7 +2506,7 @@ are withdrawn.
 ### Added
 
 - One call registers an account and writes its holdings snapshot (#63,
-  [ADR 0051](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0051-account-registration-in-one-transaction/)):
+  [ADR 0051](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0051-account-registration-in-one-transaction/)):
   `POST /api/v1/account/registration/` (`registerAccount`), `MarketsClient.register_account`
   and `msm.services.register_account`. In one MetaTables transaction it creates the
   missing asset types, assets and cash currency asset, writes asset snapshots whose values
@@ -2589,7 +2605,7 @@ are withdrawn.
 ### Added
 
 - Accounts can be deleted with their whole history (#58,
-  [ADR 0050](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0050-account-deletion/)).
+  [ADR 0050](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0050-account-deletion/)).
   `DELETE /api/v1/account/{uid}/` (`deleteAccount`), `POST /api/v1/account/bulk-delete/`
   (`bulkDeleteAccounts`) and `POST /api/v1/account/bulk-delete/preflight/`
   (`preflightBulkDeleteAccounts`), offered as a bulk action on the account list. One
@@ -2729,7 +2745,7 @@ are withdrawn.
   starts from the `portfolio_uid` index. `MarketsClient.portfolio_account_targets`
   returns a `ResourceCollection[PortfolioAccountTarget]`.
 - Portfolios can be retired instead of deleted (#51,
-  [ADR 0049](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0049-portfolio-lifecycle-and-account-history/)).
+  [ADR 0049](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0049-portfolio-lifecycle-and-account-history/)).
   `Portfolio.retired_at` (revision `0023`) is null while a portfolio is live.
   `POST /api/v1/portfolio/{uid}/retire/` (`retirePortfolio`) sets it to the time of
   the request and is refused with `409` while any account's current target names the
@@ -2867,8 +2883,8 @@ are withdrawn.
 Breaking release 3.0.0. It renames the DataNode vocabulary to the MetaTables
 time-index terms: packages, updater and configuration classes, and UID fields
 that now name the identity they hold. See
-[ADR 0048](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0048-time-index-vocabulary-rename/)
-and [Upgrading To 3.0](https://mainsequence-projects.github.io/MainSequenceMarkets/upgrading-to-3/).
+[ADR 0048](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0048-time-index-vocabulary-rename/)
+and [Upgrading To 3.0](https://mainsequence-markets.github.io/MainSequenceMarkets/upgrading-to-3/).
 Every pre-3.0 name keeps working through 3.x with a `DeprecationWarning`.
 Producers built from a moved class get a new `update_hash` once; signal,
 portfolio and strategy identities do not change. Dependent packages declare
@@ -2960,7 +2976,7 @@ portfolio and strategy identities do not change. Dependent packages declare
   `PortfolioWeights` and `PortfolioRebalance` updaters it builds, and
   `PortfolioWeights` takes `rebalance_output_table=`. Output tables do not
   enter `update_hash`, so no existing identity changes.
-- [ADR 0047](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0047-markets-api-application-boundary/)
+- [ADR 0047](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0047-markets-api-application-boundary/)
   proposes the
   Markets API as the application boundary: provider-owned namespaces and
   sidecars, a contracts package with a remote row backend, and contract-plus-
@@ -3036,7 +3052,7 @@ portfolio and strategy identities do not change. Dependent packages declare
   `signal_uid` and portfolio configuration hash of fixed library and
   application signal configurations. Changing a pinned value is a deliberate
   identity rotation and belongs in this changelog.
-- [ADR 0048](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0048-time-index-vocabulary-rename/)
+- [ADR 0048](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0048-time-index-vocabulary-rename/)
   records the rename of the DataNode vocabulary to the MetaTables time-index
   terms: package and class names, UID columns named after the identity they
   hold, a 3.x deprecation window, and expand-then-contract column migrations
@@ -3066,7 +3082,7 @@ portfolio and strategy identities do not change. Dependent packages declare
   `rotation module:callable` reports each updater's new and pre-3.0
   `update_hash`. `account-uids` classifies the stored account and holdings-set
   UIDs as storage tables or table updates. The new
-  [Upgrading To 3.0](https://mainsequence-projects.github.io/MainSequenceMarkets/upgrading-to-3/)
+  [Upgrading To 3.0](https://mainsequence-markets.github.io/MainSequenceMarkets/upgrading-to-3/)
   page describes the upgrade order.
 
 ### Changed
@@ -3500,7 +3516,7 @@ portfolio and strategy identities do not change. Dependent packages declare
   valid, so a discovery route that advertised an action without a `tone` or
   `confirmation` failed with "Bulk-action discovery returned an invalid action
   definition.", and a preflight that left any of those fields unset failed to
-  parse ([#22](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/22)).
+  parse ([#22](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/22)).
   The ms-markets bulk-delete routes set every field and were not affected. A
   contract test dumps the resource-discovery and preflight models with only
   their required fields and checks that the output has no `null` values and
@@ -3553,7 +3569,7 @@ portfolio and strategy identities do not change. Dependent packages declare
   derived a 70-character name from its four identity dimensions, which
   MetaTables rejects (it never shortens derived names), so the ms-markets
   migration provider could not be applied in any new environment
-  ([#19](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/19)).
+  ([#19](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/19)).
   A test runs the MetaTables layout check on every provider time-index model.
 
 ## [2.2.1] - 2026-10-03
@@ -3644,7 +3660,7 @@ portfolio and strategy identities do not change. Dependent packages declare
 
 ### Documentation
 
-- Added the [Releasing](https://mainsequence-projects.github.io/MainSequenceMarkets/releasing/)
+- Added the [Releasing](https://mainsequence-markets.github.io/MainSequenceMarkets/releasing/)
   guide.
 
 ## [2.1.1] - 2026-10-03
@@ -3660,7 +3676,7 @@ portfolio and strategy identities do not change. Dependent packages declare
 - `api_http_error` maps the SDK `ConflictError` to a non-retryable `409`
   `conflict` response with a fixed message, instead of a retryable `503`
   `dependency_unavailable`. Fixes
-  [#13](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/13).
+  [#13](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/13).
 
 ### Documentation
 
@@ -3688,7 +3704,7 @@ portfolio and strategy identities do not change. Dependent packages declare
   head. Downgrade it to `base` with 2.0.x installed, then apply 2.1.0 from empty.
   The provider key, `MarketsAlembicVersion` and its table are unchanged. The
   history now builds on the MetaTables local SQLite runtime as well as PostgreSQL
-  ([ADR 0045](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0045-squashed-initial-schema-and-namespaced-packages/),
+  ([ADR 0045](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0045-squashed-initial-schema-and-namespaced-packages/),
   #12, #15).
 - **Breaking:** the `cli` and `command_center` packages are renamed `msm_cli` and
   `msm_command_center`, and bundled skills ship inside `msm_cli/_skills`. The
@@ -3719,8 +3735,8 @@ portfolio and strategy identities do not change. Dependent packages declare
   `msm.migrations:migration` remains a compatibility alias. The provider key
   `msm:<namespace>`, `MarketsAlembicVersion`, and revisions `0001`–`0017` are
   unchanged, so existing databases continue from their current revision. See
-  [ADR 0044](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0044-namespaced-migration-provider-package/)
-  and [#14](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/14).
+  [ADR 0044](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0044-namespaced-migration-provider-package/)
+  and [#14](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/14).
 - The provider now sets `version_location_prefix="msm_migrations:versions"`
   instead of relying on the client default `migrations:versions`.
 
@@ -3734,7 +3750,7 @@ portfolio and strategy identities do not change. Dependent packages declare
 Breaking release for Main Sequence SDK 9, which moved MetaTables out of the SDK
 into the separate `mainsequence-metatable` client (imported as `metatables`).
 See
-[ADR 0043](https://mainsequence-projects.github.io/MainSequenceMarkets/ADR/0043-sdk-9-metatables-client-hard-cut/).
+[ADR 0043](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0043-sdk-9-metatables-client-hard-cut/).
 
 ### Changed
 
@@ -3928,11 +3944,11 @@ See
   removed `unique_identifier` fallback behavior from mapping and object scopes,
   so inherited asset-indexed validation and portfolio calendar resolution
   enforce the same payload. Added regressions for
-  [#9](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/9).
+  [#9](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/9).
 - Discarded out-of-range executed-weight seed rows and enforced unique
   `(time_index, asset_identifier)` coordinates before portfolio weight pivots,
   while preserving one set-based seed lookup. Added regressions for
-  [#10](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/10).
+  [#10](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/10).
 
 ### Documentation
 
@@ -3948,7 +3964,7 @@ See
   assets can remain in complete signal and weight snapshots without blocking
   valuation, while entry and exit observations remain mandatory. Added
   regressions that close
-  [#8](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/8).
+  [#8](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/8).
 
 ### Documentation
 
@@ -3963,7 +3979,7 @@ See
   `trade_day` as timezone-aware `datetime64[ns, UTC]` values throughout price
   interpolation instead of round-tripping pandas 3 microsecond timestamps
   through unit-ambiguous integers. Added daily and intraday regressions that
-  close [#7](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/7).
+  close [#7](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/7).
 - Replaced the deprecated naive `datetime.utcnow()` comparison in intraday
   interpolation with a timezone-aware UTC timestamp.
 
@@ -3988,7 +4004,7 @@ See
 - Fixed portfolio seed observation reads to include complete multidimensional
   coordinates such as `(signal_uid, asset_identifier)` in one set-based backend
   request. Added concrete AssetIndexedDataNode regressions that close
-  [#6](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/6).
+  [#6](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/6).
 
 ### Documentation
 
@@ -4145,7 +4161,7 @@ See
   one governed multi-row upsert followed by one scoped stale-membership delete.
   Duplicate asset UIDs are normalized before compilation, empty replacements
   execute one delete, and the public API returns every row from the bulk upsert.
-  This closes [#1](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/1).
+  This closes [#1](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/1).
 
 ### Changed
 

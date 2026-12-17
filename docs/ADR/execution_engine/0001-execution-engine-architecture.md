@@ -977,7 +977,7 @@ These came up in the discussion. They are kept here so they can be taken up agai
   the only candidate; there is no fallback to an earlier one. When the lifetime passes on a
   partly executed intent, it stops and keeps what it holds, under a new `expired` status.
   Done on 2026-11-22 for the backtest path
-  ([#114](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/114)):
+  ([#114](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/114)):
   `RebalanceStrategyBase.signal_lifetime`, a `timedelta`, `None` by default. The decision
   does not name the clock; the implementation infers it from step 1 of "7. A Signal
   Passes Its Lifetime" (the signal's time plus the lifetime) and measures economic time,
@@ -996,7 +996,7 @@ These came up in the discussion. They are kept here so they can be taken up agai
   fund in live, the portfolio in a backtest. It is always set, and a run without it raises.
   The default of 50,000,000 in `VolumeParticipation`, `LiquidityConstrained` and
   `TrailingAverageDailyVolumeParticipation` is wrong and goes. Done on 2026-11-22
-  ([#113](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/113)):
+  ([#113](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/113)):
   `total_notional` is required there.
 - **Strategy registry.** Portfolios and direct asset rows name their strategy through
   `RebalanceStrategyMetadata`, by `rebalance_strategy_uid`.
@@ -1011,7 +1011,7 @@ The owner said not to worry about these for now.
 - `RebalanceStrategyBase` has two loops that call `apply_event`, `build_transitions` and
   `build_accounting_schedule` with `simulate_accounting_event`, and the choice of the target
   is copied in both. The engine needs one entry that decides one event. Since #89 and
-  [#90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90)
+  [#90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90)
   (2026-11-22) `apply_event` and the schedule are gone; `build_transitions` still has two
   loops, one at the next observed price and one at a strategy's own bars, both running the
   execution policy on a book. The bar loop asks the strategy for each bar's slice
@@ -1039,7 +1039,7 @@ The owner said not to worry about these for now.
 - There is no VWAP strategy. The price bars carry a `vwap` column.
 - `apply_event` works on pandas frames. That is fine for decisions every few seconds or
   slower. Signals many times a second would need a lighter entry.
-- [Issue 89](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/89) changes
+- [Issue 89](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/89) changes
   the same loop. When this ADR was written, its calendar part was uncommitted on another
   branch and its fill part, each asset at its next observed price and a ledger that books the
   recorded fills, was not in that change.

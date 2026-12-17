@@ -18,7 +18,7 @@ Implemented on `development` for 3.7.0; see "Implementation Notes".
   allocation takes the sized target units in its request and records its lines, for funds and
   for the account's direct part (see "Amendment To ADR 0053").
 - It answers
-  [issue 71](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/71): a
+  [issue 71](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/71): a
   virtual fund is created when its exposure is written.
 
 ## Context

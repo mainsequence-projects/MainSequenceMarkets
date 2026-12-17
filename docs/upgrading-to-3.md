@@ -23,7 +23,7 @@ Storage classes, physical table names and MetaTable identifiers do not change.
 From 3.0.0 until 5.0.0 every pre-3.0 name still worked with a `DeprecationWarning`:
 old import paths re-exported the same objects, old class and field names
 resolved, and HTTP responses repeated each field under its old name. ms-markets
-5.0.0 removes them ([#107](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/107)),
+5.0.0 removes them ([#107](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/107)),
 so an old name is now an unknown name: an old import raises
 `ModuleNotFoundError` or `ImportError`, a payload, request or write with an old
 field is rejected, a row constructor such as `Account(...)` ignores it, and a

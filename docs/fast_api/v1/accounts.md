@@ -134,7 +134,7 @@ direct account snapshots and virtual-fund-grouped views.
     portfolios the transaction held; still there, or not readable, it answers
     `500` with `error_type` `UpstreamOutcomeUnknownError`
     ([Upstream Errors](index.md#upstream-errors),
-    [issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151))
+    [issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151))
   - there is no delete for a single virtual fund, target allocation, position
     set or holdings set: an account's history is kept for as long as the account
     exists ([ADR 0049](../../ADR/0049-portfolio-lifecycle-and-account-history.md))
@@ -157,7 +157,7 @@ direct account snapshots and virtual-fund-grouped views.
 - `POST /api/v1/account/bulk-delete/`
   - deletes every selected account that may go, as `DELETE /api/v1/account/{uid}/`
     deletes one, all of them together in one transaction
-    ([issue 128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+    ([issue 128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
     An account that is missing or refused never stops the others: the answer,
     `200`, lists each deleted account in `deleted` and each other one, with the
     reason, in `failed`
@@ -165,7 +165,7 @@ direct account snapshots and virtual-fund-grouped views.
     account rows tells whether it committed: with none left, every account is in
     `deleted`; otherwise each still there is in `failed` with a reason that says
     the call may be retried, and one deleted meanwhile is not found
-    ([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151))
+    ([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151))
   - `options: {"delete_portfolios": true}` applies the option to every account.
     A portfolio that only selected accounts use goes with them, in the same
     transaction. Any other option, or a value that is not a boolean, answers `400`

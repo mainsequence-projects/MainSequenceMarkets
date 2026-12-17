@@ -15,7 +15,7 @@ migrations:migration`. The `mainsequence migrations` commands quoted below are
 historical.
 
 Amended 2026-11-22
-([#109](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/109)):
+([#109](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/109)):
 `markets_auto_register_namespace` is removed. The version table takes no suffix: it is
 always `ms_markets__alembic_version`, and the migration namespace is always
 `mainsequence.markets`. The provider code quoted below is historical where it differs.
