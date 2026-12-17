@@ -91,7 +91,7 @@ preflight cannot detect this. PostgreSQL runs these actions as the referencing
 table's owner.
 
 Execution never refuses the selection because one row cannot be deleted
-([issue 128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+([issue 128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
 It deletes every selected row that may go, together in one transaction, and
 answers `200` with one envelope on every bulk delete:
 
@@ -109,7 +109,7 @@ counts instead of reading them again.
 When MetaTables does not answer the delete (a 5xx or a lost connection), it may have
 committed or not. Every bulk delete then reads the selected rows once and still
 answers `200` with the envelope
-([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)).
+([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)).
 The delete is all or nothing, so while a selected row is still there it did not
 commit, or not yet: each row still there is in `failed` with a reason that says its
 outcome is unknown and the call may be retried, and each row gone is not found. When

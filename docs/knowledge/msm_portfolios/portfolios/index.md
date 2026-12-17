@@ -266,7 +266,7 @@ happens only at an observed price ([ADR 0058](../../../ADR/0058-trade-at-the-nex
   price's is; its producer is responsible for it.
 - **Signal lifetime.** `signal_lifetime` (a `timedelta`, for example 30 minutes
   or 20 days) is a field of every rebalance strategy
-  ([#114](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/114)).
+  ([#114](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/114)).
   An event at time `t` acts only on the latest signal, and not at all when
   `t - signal time_index > signal_lifetime`; a signal exactly that old is still
   valid. There is no fallback to an earlier signal, which would be older still.
@@ -317,7 +317,7 @@ portfolio workflows.
 
 `TimeWeighted`, `VolumeParticipation`, `LiquidityConstrained` and
 `TrailingAverageDailyVolumeParticipation` fill each order over several of their own
-bars ([#90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90)):
+bars ([#90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90)):
 
 - **The order is fixed at the decision.** A bar trades only toward a signal observed
   strictly before it, so a new target's earliest moment is the first of the strategy's

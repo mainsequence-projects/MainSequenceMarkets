@@ -165,7 +165,7 @@ observable intraday price, and
 Each sizes its order once, at the decision, as `ImmediateSignal` does, and fills
 it in slices, one per bar, under the same `execution_policy`; missing capacity
 leaves the order open until a later bar
-([#90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90)).
+([#90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90)).
 The book's unit is the ledger's `initial_nav`: it turns a bar's volume or
 liquidity into shares of the order. Adding a strategy does not add a branch or
 date generator to `PortfolioRebalance`, `PortfolioEngine`, `PortfolioWeights` or

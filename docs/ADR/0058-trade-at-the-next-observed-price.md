@@ -3,7 +3,7 @@
 ## Status
 
 Accepted (2026-11-18). The owner decided the rule in
-[issue #89](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/89) on
+[issue #89](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/89) on
 2026-11-18. Implemented on a branch for `development`; see "Implementation Notes".
 
 The owner then separated facts from choices (decision 9): the strategy base enforces the
@@ -315,14 +315,14 @@ Decided after this ADR, in [ADR 0059](0059-portfolio-currency-fx-and-drifting-we
 the fixed-amount cash limit, the portfolio's currency and FX source, cash across
 currencies, and weights that drift in the weights-only path. Decision sizing and the cash
 rule for the strategies with their own bars are
-[issue #90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90),
+[issue #90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90),
 built on 2026-11-22 (see "Implementation Notes").
 
 Also not decided here:
 
 - `InterpolatedPrices` back-fills rows before an asset's first observed bar on its first run.
   Known, left for later.
-- [Issue #88](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/88): the
+- [Issue #88](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/88): the
   first rebalance of a `CalendarEventSignal` portfolio.
 - A calendar for the bar strategies. They declare none, so the earliest moment does not gate
   them.
@@ -419,7 +419,7 @@ Rejected by the owner: existing portfolios get new identities instead.
 
 ### 2026-11-22: strategies with their own bars (#90)
 
-[Issue #90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90)
+[Issue #90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90)
 applies decisions 6a and 9 to `TimeWeighted`, `VolumeParticipation`,
 `LiquidityConstrained` and `TrailingAverageDailyVolumeParticipation`. Decision 6a's "a
 strategy with its own bars records no earliest moment and is sized at each fill" no

@@ -95,11 +95,11 @@ pricing = [
 pricing-analytics = []
 
 [project.urls]
-Changelog = "https://github.com/mainsequence-projects/MainSequenceMarkets/blob/main/CHANGELOG.md"
-Source = "https://github.com/mainsequence-projects/MainSequenceMarkets"
-Homepage = "https://github.com/mainsequence-projects/MainSequenceMarkets"
-Documentation = "https://mainsequence-projects.github.io/MainSequenceMarkets/"
-Issues = "https://github.com/mainsequence-projects/MainSequenceMarkets/issues"
+Changelog = "https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/main/CHANGELOG.md"
+Source = "https://github.com/MainSequence-Markets/MainSequenceMarkets"
+Homepage = "https://github.com/MainSequence-Markets/MainSequenceMarkets"
+Documentation = "https://mainsequence-markets.github.io/MainSequenceMarkets/"
+Issues = "https://github.com/MainSequence-Markets/MainSequenceMarkets/issues"
 
 [project.scripts]
 msm = "msm_cli.main:main"

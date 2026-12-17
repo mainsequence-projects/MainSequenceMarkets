@@ -18,7 +18,7 @@ ADR's assignment of rebalance-index generation, executed-weight production,
 and final portfolio resampling to `PortfoliosDataNode`. The explicit upstream
 valuation-source decision remains in force.
 
-Amendment (2026-11-22, [issue #95](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/95)): the owner of an
+Amendment (2026-11-22, [issue #95](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/95)): the owner of an
 interpolation declares its table and passes it to `InterpolatedPrices` as
 `output_table=`. The table is keyed by the configuration, with the source's physical
 table name in place of its UID, so one committed revision creates it in every

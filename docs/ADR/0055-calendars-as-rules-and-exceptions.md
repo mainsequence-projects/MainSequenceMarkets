@@ -15,7 +15,7 @@ Implemented on `development` for 4.0.0; see "Decisions Taken During Implementati
 - It amends [FastAPI v1 ADR 0001](fast_api/v1/0001-calendar-crud-route.md): the date and
   session routes change (see "5. Routes").
 - It answers the calendar part of
-  [issue 83](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/83). What
+  [issue 83](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/83). What
   issue 83 still needs is listed under "What Issue 83 Still Needs".
 
 ## Context
@@ -358,7 +358,7 @@ After the revision a calendar still ends where its stored rows ended. Running
 ## What Issue 83 Still Needs
 
 Nothing. Issue 83 was closed on 2026-11-17 for its calendar part, and its two other findings
-were [issue 84](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/84), which
+were [issue 84](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/84), which
 is fixed:
 
 - `bulk_upsert_model` sent all its rows in one statement. It now sends them in as many

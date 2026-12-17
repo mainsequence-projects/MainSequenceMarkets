@@ -20,7 +20,7 @@ provider package is now `msm_migrations` and the provider reference is
 shipped.
 
 Amended 2026-11-22
-([#109](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/109)): the
+([#109](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/109)): the
 Markets provider has one namespace, `mainsequence.markets`, one version location,
 `versions/mainsequence_markets`, and one version table. `MSM_AUTO_REGISTER_NAMESPACE`,
 the per-namespace histories it selected and `versions/mainsequence_examples` are removed.

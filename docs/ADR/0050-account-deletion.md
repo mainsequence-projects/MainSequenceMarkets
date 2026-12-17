@@ -8,7 +8,7 @@ or read the portfolio dataset catalog are replaced by
 database applies that table's key, and a `RESTRICT` refusal answers 409 with its message.
 
 Accepted (2026-11-11), implemented in 3.3.0 through
-[issue #58](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/58).
+[issue #58](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/58).
 Builds on [ADR 0049](0049-portfolio-lifecycle-and-account-history.md) decision 1
 (account history is kept for as long as the account exists) and amends
 [ADR 0047](0047-markets-api-application-boundary.md): the account gets delete
@@ -20,7 +20,7 @@ the delete finds an account's orders on `Order`. The keys table and the order-ev
 notes below describe the schema before it; see the last implementation note.
 
 Amended 2026-11-19 by
-[issue 91](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/91):
+[issue 91](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/91):
 a delete sends one read and one transaction and asks MetaTables for no impact
 (decisions 3 and 5), and it can delete the account's portfolios too (decision 9).
 See the implementation notes.
@@ -76,7 +76,7 @@ No account can be deleted today:
 Some accounts should not exist at all, for example one registered by mistake or
 by an integration that has since been removed. ADR 0049 decision 1 forbids
 removing parts of a kept account's history, and
-[issue #50](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/50)
+[issue #50](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/50)
 was declined for that reason. Deleting the whole account is the only way to
 remove that history, and it does not exist.
 
@@ -334,7 +334,7 @@ Deleting an account through the Markets API took minutes: each step was its own
 MetaTables request, about 2 s per statement and about 14 s per delete impact.
 The delete read the account and then counted its rows, and asked for the impact;
 the bulk delete asked for it in its preflight and again to delete
-([issue 91](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/91)).
+([issue 91](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/91)).
 
 - **One read.** `read_account_delete` replaces `count_account_delete_rows` and
   the separate account read. One `SELECT` from the account by uid answers whether
@@ -346,7 +346,7 @@ the bulk delete asked for it in its preflight and again to delete
   history of other accounts that references it, its catalog row's values and
   weights instances, and its rows in each dataset. Each of those counts reads only
   its portfolio's rows, through the index revision `0031` gives the datasets
-  ([issue 96](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/96),
+  ([issue 96](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/96),
   ADR 0049's 4.1.1, issue 96 note).
 - **One transaction.** The list is the 14 statements of the 3.3.0 note, then,
   with portfolios to delete, one `DELETE` per dataset for all of them and the
@@ -447,7 +447,7 @@ selection with `409` when one row was missing or blocked, and the account bulk d
 also answered `409` after deleting part of the selection. Deleting a selection is one
 operation: what may go goes, and what may not is reported, as the portfolio bulk delete
 does since issue 127
-([issue 128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128)).
+([issue 128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128)).
 This replaces the 4.1.1 note's "Bulk" bullet.
 
 - **One envelope.** Every bulk delete answers `200` with `detail`, `deleted_count`,

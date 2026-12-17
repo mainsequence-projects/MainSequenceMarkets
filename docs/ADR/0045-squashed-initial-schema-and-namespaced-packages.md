@@ -5,9 +5,9 @@
 Accepted and implemented in 2.1.0. Supersedes the `0001`–`0017` revision history
 and the `cli`/`command_center` exclusion in
 [ADR 0044](0044-namespaced-migration-provider-package.md). Resolves
-[MainSequenceMarkets#12](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/12),
-[#14](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/14) and
-[#15](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/15).
+[MainSequenceMarkets#12](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/12),
+[#14](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/14) and
+[#15](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/15).
 Amends ADRs [0034](0034-command-center-asset-monitor-helpers.md),
 [0037](0037-index-formula-and-custom-calculation-framework.md),
 [0042](0042-position-cash-flow-portfolio-accounting.md) and

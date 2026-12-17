@@ -46,7 +46,7 @@ def test_openapi_json_exposes_core_api_metadata() -> None:
     assert payload["servers"] == [{"url": "/", "description": "Current deployment"}]
     assert payload["externalDocs"] == {
         "description": "Main Sequence Markets API source repository",
-        "url": "https://github.com/mainsequence-projects/MainSequenceMarkets",
+        "url": "https://github.com/MainSequence-Markets/MainSequenceMarkets",
     }
     assert payload["x-tagGroups"]
     assert {tag["name"] for tag in payload["tags"]} >= {

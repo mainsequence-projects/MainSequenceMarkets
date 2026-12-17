@@ -445,7 +445,7 @@ POST /api/v1/portfolio/bulk-retire/
 
 Retires every selected portfolio that may be retired, as `retirePortfolio` retires
 one, in one call
-([issue 124](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/124)):
+([issue 124](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/124)):
 one update retires each live portfolio that no account's current target names,
 checking the targets in the same statement, and one read then counts each
 portfolio's current targets, undoing a retirement a target write overtook. A
@@ -476,7 +476,7 @@ DELETE /api/v1/portfolio/{uid}/
 Deletes the portfolio with its rows in its seven Markets datasets, in one
 MetaTables transaction
 ([ADR 0049](../../ADR/0049-portfolio-lifecycle-and-account-history.md),
-[issue 93](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/93)).
+[issue 93](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/93)).
 This route and [Bulk Delete Portfolios](#bulk-delete-portfolios) are the only
 portfolio deletes: `Portfolio.delete` raises `MarketsOperationUnsupported`
 under both backends, and `POST /api/v1/rows/portfolio/delete/` answers `501`.
@@ -505,7 +505,7 @@ Each dataset table has an index that leads with `portfolio_identifier`
 (Alembic revision 0026 for the weights, 0031 for the six others), so the delete's
 statements, the read that counts its rows and the portfolio row's `RESTRICT`
 checks read the portfolio's own rows, not the whole tables
-([issue 96](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/96)).
+([issue 96](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/96)).
 
 Returns:
 
@@ -558,7 +558,7 @@ gone the transaction committed, and the route answers as above. When it is still
 there, or the read fails too, the route answers `500` with `error_type`
 `UpstreamOutcomeUnknownError` ([Upstream Errors](index.md#upstream-errors)): the
 transaction may still finish, so check the portfolio before deleting it again
-([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)).
+([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)).
 
 The statements are plain deletes. After the statement list commits, MetaTables
 rebuilds the update statistics it stores for each time-index table the list
@@ -620,7 +620,7 @@ selected portfolio's rows per dataset and the account history that names it,
 and reads its manager; a portfolio the caller does not manage is a blocker.
 Each count reads only that portfolio's
 rows, through its dataset's index on `(portfolio_identifier, time_index)`
-([issue 96](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/96)).
+([issue 96](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/96)).
 It returns the MetaTables impact, the blockers, and per portfolio the rows the
 delete removes:
 
@@ -658,7 +658,7 @@ delete removes:
 The bulk delete deletes every selected portfolio that may go, as
 `DELETE /api/v1/portfolio/{uid}/` deletes one, and all of them together in one
 transaction
-([issue 127](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/127)).
+([issue 127](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/127)).
 It runs the preflight's checks once: the request counts the selection once, and
 each portfolio's `deleted_rows` are its preflight `row_counts`. A portfolio that is
 missing or refused never stops the others. The answer, `200`, lists every deleted
@@ -694,7 +694,7 @@ MetaTables blocker on the portfolio table itself keeps every portfolio.
 
 When MetaTables does not answer the transaction, the route reads the selected
 portfolio rows once
-([issue 151](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/151)).
+([issue 151](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/151)).
 The transaction is all or nothing: when none of them is left, it committed and
 they are listed in `deleted`. Otherwise it did not commit, or not yet: each one
 still there is listed in `failed` with a reason that says the delete got no

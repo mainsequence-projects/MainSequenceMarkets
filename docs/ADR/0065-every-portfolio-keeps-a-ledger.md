@@ -4,7 +4,7 @@
 
 Accepted (2026-11-24), implemented on `development` for 6.1.0. Drafted at the owner's
 request on 2026-11-24, from the analysis of
-[issue #133](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/133). The
+[issue #133](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/133). The
 owner asked for it to be implemented the same day.
 
 - The decisions marked (owner) were made by the owner on 2026-11-24. The others were

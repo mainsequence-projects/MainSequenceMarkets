@@ -92,7 +92,7 @@ provider-specific records. The API does not flatten those separate models into `
     statement, and answers with each deleted category in `deleted` and each other
     one, with the reason, in `failed`; a missing or refused category never stops
     the others
-    ([issue 128](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/128))
+    ([issue 128](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/128))
 
 ## Related Concepts
 

@@ -77,7 +77,7 @@ flowchart LR
 
 ### What ms-markets does today
 
-`run_portfolios` ([recipes.py](https://github.com/mainsequence-projects/MainSequenceMarkets/blob/development/src/msm_portfolios/recipes.py))
+`run_portfolios` ([recipes.py](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/development/src/msm_portfolios/recipes.py))
 does three things, in the caller's process:
 
 1. **Prepare each portfolio.** It runs the preflight, resolves the `Portfolio` row, builds
@@ -138,7 +138,7 @@ The rest of what blocks it:
   So every node that writes a configured instance is refused. The table itself is predefined
   and migrated by its producer. MetaTables keeps the rule that a node imports its table
   classes by address, and opened
-  [#142](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/142).
+  [#142](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/142).
   [ADR 0066](0066-a-producer-declares-its-tables-as-classes.md) makes producers declare such
   tables as classes.
 - **`run_portfolios` has no way to ask for node Jobs.** A producer that calls

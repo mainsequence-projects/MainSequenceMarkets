@@ -15,9 +15,9 @@ virtual-fund holdings for a retired portfolio),
 [ADR 0040](0040-portfolio-temporal-ownership.md) (the portfolio updaters stop at
 retirement) and [ADR 0047](0047-markets-api-application-boundary.md) (two
 routes added, one removed). Implemented through
-[issue #51](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/51);
+[issue #51](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/51);
 the read in
-[issue #49](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/49)
+[issue #49](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/49)
 comes first.
 
 ## Context
@@ -59,7 +59,7 @@ references exist for. Four routes delete portfolios:
 
 A request to remove one portfolio's rows from an account's target history, with
 the account's virtual funds for it, so that the portfolio could then be deleted
-([issue #50](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/50))
+([issue #50](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/50))
 was declined. It removes the record of what the account targeted and of how its
 holdings were attributed.
 
@@ -275,7 +275,7 @@ steps are now `0024` to `0026`, and ADR 0048 and the 3.x upgrade guide say so.
 ### 2026-11-15: 3.4.2
 
 Decision 1 held for the Markets API routes but not for the row classes
-([issue #66](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/66)).
+([issue #66](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/66)).
 `AccountHoldingsSet`, `AccountTargetAllocation`, `PositionSet`, `VirtualFund`
 and `VirtualFundHoldingsSet` inherited `MarketsMetaTableRow.delete`, which
 deleted one row under the runtime backend, while the remote row router refused
@@ -292,7 +292,7 @@ still removes the history with the account.
 ### 2026-11-15: 3.5.0
 
 The Markets API allocation route is removed
-([#68](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/68),
+([#68](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/68),
 ADR 0029's 3.5.0 amendment). Decision 4's rule for virtual funds is now checked
 only in `apply_account_virtual_fund_allocation_plan`; the 3.2.0 note's check "in
 the Markets API route" went with the route.
@@ -305,7 +305,7 @@ and then deleted the portfolio row. The checks before them counted only virtual
 funds and target rows. A `RESTRICT` key from any of the five other datasets, or
 from another application's instance, refused the row afterwards with a `409`,
 and the portfolio survived without its weights and values
-([issue 93](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/93)).
+([issue 93](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/93)).
 
 - **One transaction.** `msm_portfolios.repositories.portfolio_deletion` deletes
   the portfolio's rows in all seven datasets and then the row, as one MetaTables
@@ -321,7 +321,7 @@ and the portfolio survived without its weights and values
   named by the catalog as an instance another application owns, gets one
   read-only count. It refuses the delete while it holds rows of the portfolio,
   or when it cannot be checked, as for curves
-  ([#59](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/59)).
+  ([#59](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/59)).
   Markets sends it no statement (ADR 0050 decision 2). Such rows used to stay in
   place and be listed in `retained_datasets`; that field is gone.
 - **Same checks in the preflight.** `POST /api/v1/portfolio/bulk-delete/preflight/`
@@ -366,7 +366,7 @@ times the size of the tables (the "Deadline" bullet above). The account delete's
 read with its portfolios ([ADR 0050](0050-account-deletion.md)) counts the same
 way, and `POST /api/v1/portfolio/bulk-delete/` ran the read twice: in its preflight,
 and again to delete
-([issue 96](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/96)).
+([issue 96](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/96)).
 
 - **Series indexes.** Revision `0031` gives the six other dataset tables (values,
   rebalance state, analytics, event ledger, state and cash flows) the
@@ -511,7 +511,7 @@ tables already reach portfolios through the Markets API (ADR 0047).
 after another, and refused the whole selection with `409` when the preflight found a
 blocker in any portfolio. A refusal found while deleting answered `409` after the earlier
 portfolios were deleted. On a hosted Markets API, three portfolios took 50.5 s
-([issue 127](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/127)).
+([issue 127](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/127)).
 Deleting a selection is one operation: what may go goes, and what may not is reported.
 
 - **One transaction.** `msm_portfolios.repositories.portfolio_deletion.portfolios_delete_statements`
@@ -533,7 +533,7 @@ Deleting a selection is one operation: what may go goes, and what may not is rep
 ### 2026-11-23: unreleased, issue 124
 
 Retiring several portfolios took one call each, three MetaTables operations per
-portfolio ([issue 124](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/124)).
+portfolio ([issue 124](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/124)).
 `POST /api/v1/portfolio/bulk-retire/` (`MarketsClient.bulk_retire_portfolios`,
 `msm.services.bulk_retire_portfolio_records`) retires a selection in two operations.
 

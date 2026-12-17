@@ -1,8 +1,8 @@
 site_name: MainSequence Markets
 site_description: Financial markets ORM, engines, and application management extensions for Main Sequence.
-site_url: https://mainsequence-projects.github.io/MainSequenceMarkets/
-repo_url: https://github.com/mainsequence-projects/MainSequenceMarkets
-repo_name: mainsequence-projects/MainSequenceMarkets
+site_url: https://mainsequence-markets.github.io/MainSequenceMarkets/
+repo_url: https://github.com/MainSequence-Markets/MainSequenceMarkets
+repo_name: MainSequence-Markets/MainSequenceMarkets
 edit_uri: edit/main/docs/
 dev_addr: 127.0.0.1:8004
 

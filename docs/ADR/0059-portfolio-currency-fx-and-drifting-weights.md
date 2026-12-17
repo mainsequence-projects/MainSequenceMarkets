@@ -4,7 +4,7 @@
 
 Accepted (2026-11-18). The owner decided the five points held by
 [ADR 0058](0058-trade-at-the-next-observed-price.md) in
-[issue #89](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/89) on
+[issue #89](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/89) on
 2026-11-18. Implemented on the same branch for `development` as ADR 0058.
 
 - It completes ADR 0058, decision 9: the execution policy's cash setting and its
@@ -12,7 +12,7 @@ Accepted (2026-11-18). The owner decided the five points held by
 - It changes the weights-only valuation of [ADR 0040](0040-portfolio-temporal-ownership.md):
   weights drift with prices between rebalances.
 - Sizing at the decision and the cash setting for the strategies with their own bars are
-  [issue #90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90).
+  [issue #90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90).
 
 ## Context
 
@@ -140,7 +140,7 @@ Half in BTC bought at 100, half cash. BTC is 100, 110, 121 on three days.
 
 ### 2026-11-22: strategies with their own bars (#90)
 
-[Issue #90](https://github.com/mainsequence-projects/MainSequenceMarkets/issues/90) gives
+[Issue #90](https://github.com/MainSequence-Markets/MainSequenceMarkets/issues/90) gives
 `TimeWeighted`, `VolumeParticipation`, `LiquidityConstrained` and
 `TrailingAverageDailyVolumeParticipation` the `execution_policy` of `ImmediateSignal`, with
 the same defaults, and a book (ADR 0058, "Implementation Notes").
