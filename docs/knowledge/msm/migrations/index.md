@@ -144,12 +144,13 @@ unchanged-contract write avoidance, and startup optimizations require the shared
 MetaTables API to be deployed with that release too. Update matching guidance
 with `metatables copy-metatables-skills --path .` after updating the client.
 
-!!! warning "Required: MetaTables roles for the deployment"
+!!! warning "MetaTables roles for the deployment"
     The migration Job runs as its own workload User and needs the `editor` role on
-    the `mainsequence.markets` namespace; the API needs `data_writer`. These are
-    MetaTables roles, not workflow entries. In each Environment the namespace's
-    owners grant them, or, where the Job's first run created the namespace, the
-    people who manage the Job. Without `editor` the Job's registration fails with
+    the `mainsequence.markets` namespace. After each migration it declares `editor`
+    for every workload of this repository's branch (`branch_access`), so the API and
+    the Jobs need no grant, also after the platform recreates them. Only a namespace
+    that existed before this declaration needs a person once: an owner grants the
+    branch `editor`. Without it the Job's registration fails with
     `namespace_access_required` and the API is not deployed; see
     [MetaTables access in each Environment](../../../releasing.md#metatables-access-in-each-environment).
 

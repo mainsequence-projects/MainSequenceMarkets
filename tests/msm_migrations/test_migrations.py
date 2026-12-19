@@ -32,6 +32,7 @@ from msm.base import (
     normalize_metatable_schema,
 )
 from msm_migrations import (
+    BRANCH_ACCESS,
     MarketsAlembicVersion,
     migration,
 )
@@ -58,6 +59,14 @@ def test_migration_provider_is_single_sdk_alembic_provider() -> None:
     assert migration.alembic_version_table == expected_version_table
     assert migration.after_register_metatables is None
     assert list(migration.metatable_models) == metatable_provider_models()
+
+
+def test_the_provider_declares_editor_for_its_branch_on_the_markets_namespace() -> None:
+    # MetaTables ADR 0029: the migration Job declares the role of every workload of its branch,
+    # so a recreated Job or release needs no person's grant. This is the only provider the
+    # Job runs, so what it declares is everything the branch holds.
+    assert BRANCH_ACCESS == {"mainsequence.markets": "editor"}
+    assert migration.branch_access == BRANCH_ACCESS
 
 
 def test_migration_upgrade_command_uses_metatables_cli_flags() -> None:

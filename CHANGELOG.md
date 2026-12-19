@@ -7,6 +7,18 @@ and this project follows versioned releases.
 
 ## [Unreleased]
 
+### Changed
+
+- **The migration declares the branch's MetaTables role** (MetaTables ADR 0029). The
+  `msm_migrations` provider declares `branch_access`: after each migration the
+  `migrate-markets` Job gives `editor` on `mainsequence.markets` to every workload of this
+  repository's branch. A Job or release the platform recreates has its role on its first
+  request, where before a person had to grant its new workload User again. `markets-api` and
+  `resync-calendars` now hold `editor` through the branch instead of a `data_writer` grant of
+  their own. An Environment whose namespace already exists needs one grant of `editor` to the
+  branch from an owner; a new Environment needs none. No route, model or table changes, and
+  there is no migration.
+
 ## [6.5.1] - 2026-12-17
 
 Patch release 6.5.1. The repository moved to `MainSequence-Markets/MainSequenceMarkets` and
