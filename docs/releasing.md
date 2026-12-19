@@ -302,7 +302,12 @@ The `resync-calendars` Job is not part of a rollout. Without its role, a run of 
 fails and nothing else is affected.
 
 **Consumers.** An application that uses the ms-markets tables gets its roles in each
-Environment from an owner of `mainsequence.markets`:
+Environment from an owner of `mainsequence.markets`, who grants them to the
+application's code repository branch
+(`grant_role(branch_uid, role, principal_kind="branch")`), never to its workload Users
+or to a Team that contains them. Teams are for people and branches are for workloads:
+a recreated workload gets a new User, and its branch stays the same. A branch holds one
+role per namespace or table, the strongest its workloads need:
 
 | Consumer workload | Role |
 | --- | --- |
