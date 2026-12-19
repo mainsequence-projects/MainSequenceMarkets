@@ -10,6 +10,13 @@ from msm.settings import markets_identifier, markets_namespace
 from msm_migrations.registry import metatable_provider_models
 
 
+# The roles of every workload of this repository's branch, by namespace (MetaTables ADR 0029).
+# After each finalization the migration Job declares them for its own branch, so the Markets API
+# and the Jobs of the workflow file, also when the platform recreates them, have the role on
+# their first request with nobody granting it. A branch holds one role per namespace.
+BRANCH_ACCESS = {markets_namespace(): "editor"}
+
+
 MarketsAlembicVersion = build_alembic_version_metatable(
     class_name="MarketsAlembicVersion",
     namespace=markets_namespace(),
@@ -29,10 +36,12 @@ migration = build_metatable_migration_provider(
     target_metadata=MarketsBase.metadata,
     alembic_registry=MarketsAlembicVersion,
     metatable_models=metatable_provider_models(),
+    branch_access=BRANCH_ACCESS,
 )
 
 
 __all__ = [
+    "BRANCH_ACCESS",
     "MarketsAlembicVersion",
     "migration",
 ]

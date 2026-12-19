@@ -96,21 +96,26 @@ In each Environment, the ms-markets deployment's principals hold these roles on
 
 Where `mainsequence.markets` predates roles, an Organization admin granted its first
 owner once, and its owners grant every other role. In an Environment where it does
-not exist yet, the first `migrate-markets` run creates it and gets `editor`; the
-people who manage that Job then grant the API `data_writer` and an owner. Nobody
-creates the namespace before the push.
+not exist yet, the first `migrate-markets` run creates it, gets `editor` and declares
+`editor` for every workload of the Markets branch; the people who manage that Job then
+grant an owner. Nobody creates the namespace before the push.
 
 A workload without a role can't see the tables: `msm.start_engine` then fails at
 startup because they look unregistered, so that workload's rollout fails and only
 the next push deploys it.
 
-A project that installs ms-markets and uses these tables asks an owner of
-`mainsequence.markets` for the smallest role each of its workloads needs, in each
-Environment. Ask before the project's push when the workload already exists. A
-workload the push creates gets its role right after it, and the next push deploys
-it if it attaches the tables at startup.
+**Teams are for people, branches are for workloads.** This is the MetaTables rule for
+every role below. A project that installs ms-markets and uses these tables asks an
+owner of `mainsequence.markets` to grant the project's **code repository branch** the
+role its workloads need, once in each Environment:
+`grant_role(<branch_uid>, "<role>", principal_kind="branch")`. Every Job, release and
+Agent of that branch then holds it, also after the platform recreates or renames one.
+A branch holds one role per namespace or table, so ask for the strongest one its
+workloads need. Never ask for a grant to a workload User, and never add a workload
+User to a Team to give it a role: a recreated workload gets a new User and loses both.
+Ask before the project's first push; a branch can be granted before its workloads exist.
 
-| Consumer workload | Role on `mainsequence.markets` |
+| Consumer workload | Role its branch needs on `mainsequence.markets` |
 | --- | --- |
 | Migration Job that registers its own tables in `mainsequence.markets` | `editor` on the namespace |
 | Updater producer that writes an ms-markets table | table `editor` on each output table, plus `data_viewer` on the namespace for its inputs |
@@ -136,10 +141,10 @@ Refusals name what is missing:
 
 - `namespace_access_required` (403) when a migration Job registers into
   `mainsequence.markets`: the Job's workload User (`caller_user_uid`) lacks
-  `tables.create` there, for example after the platform recreated the Job. An owner
-  grants it `editor`, then the Job runs again.
+  `tables.create` there. An owner grants the Job's branch `editor`, then the Job runs
+  again.
 - `table_not_editable`: the caller lacks `tables.update` on an existing table. An
-  owner of the table or of the namespace grants `editor`.
+  owner of the table or of the namespace grants the caller's branch `editor`.
 - A refused row read or write in a running workload: it lacks `data_viewer` or
   `data_writer`. Its requests succeed from the next one after the grant, with no
   redeployment.

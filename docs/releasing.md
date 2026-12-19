@@ -247,55 +247,67 @@ and with them the rebalance times of the portfolios on it.
 
 ### MetaTables access in each Environment
 
-The `migrate-markets` Job and the `markets-api` release run as their own workload
-Users. The workflow gives both the `reader` policy on the MetaTables branch
-(`access.branches`), so they can find the Environment's MetaTables API. Their access
-to the ms-markets tables is a MetaTables role on the `mainsequence.markets` namespace
-(MetaTables ADR 0024). A role on the namespace covers every table in it, including
-tables registered later. Workflow entries don't grant MetaTables roles and workloads
-never grant them: the namespace's owners do, in the namespace's **Access** panel of
-that Environment's MetaTables Admin or with `grant_role`.
+The `migrate-markets` Job, the `markets-api` release and the `resync-calendars` Job run
+as their own workload Users. The workflow gives them the `reader` policy on the
+MetaTables branch (`access.branches`), so they can find the Environment's MetaTables
+API. Their access to the ms-markets tables is a MetaTables role on the
+`mainsequence.markets` namespace (MetaTables ADR 0024). A role on the namespace covers
+every table in it, including tables registered later.
 
-| Principal | Role on `mainsequence.markets` | Why |
+The role comes from this repository's branch, not from each workload User (MetaTables
+ADR 0029). The migration provider declares it (`BRANCH_ACCESS` in `msm_migrations`):
+
+```python
+BRANCH_ACCESS = {markets_namespace(): "editor"}
+```
+
+After each finalization the `migrate-markets` Job writes that binding for its own
+branch. Every workload declared on the branch then has `editor` on its first request,
+also a Job or release the platform recreated or renamed, and nobody grants anything.
+An Environment is bound to one git branch, so the binding never reaches another
+Environment's workloads.
+
+| Principal | Role on `mainsequence.markets` | How |
 | --- | --- | --- |
-| `migrate-markets` workload User | `editor` | registers and migrates the ms-markets tables |
-| `markets-api` workload User | `data_writer` | reads and writes rows; never migrates, deletes or shares tables |
-| `resync-calendars` workload User | `data_writer` | writes calendar rules and exceptions when a person runs the Job |
-| a person, or a Team of people only | `owner` | decides who has access; a workload is never an owner |
+| this repository's branch: `migrate-markets`, `markets-api`, `resync-calendars` | `editor` | declared by the migration |
+| a person, or a Team of people only | `owner` | granted by a person; a workload is never an owner |
+
+A branch holds one role per namespace, so the API and `resync-calendars` hold `editor`
+like the Job, which also allows changing and deleting the namespace's tables. Neither
+does: the API's routes and the calendar Job only read and write rows.
+
+The Job can declare only a role it holds itself, so it needs `editor` before its first
+declaration:
+
+- **In a new Environment** nobody acts. The first `migrate-markets` run registers the
+  tables, which creates `mainsequence.markets` and grants the Job `editor`; the same run
+  then declares the branch. The people who manage the Job manage the namespace's
+  access: they grant `owner` to themselves or to a Team they belong to, so the
+  namespace keeps an owner.
+- **Where the namespace already exists** and the branch has no binding yet, an owner or
+  an Organization admin grants the branch `editor` once, by its UID, in that
+  Environment's MetaTables Admin or with
+  `grant_role(branch_uid, "editor", principal_kind="branch")`. `mainsequence.markets`
+  predates roles in the development and Production Environments, so both need this one
+  grant. Do not grant the Job's workload User instead: that binding is lost when the
+  platform recreates the Job.
 
 Without `editor`, the Job's registration fails with `403` `namespace_access_required`
 (`table_not_editable` for an existing table), naming its workload User as
 `caller_user_uid`; the API rollout is blocked and the previous release keeps serving.
-Without a role on the namespace, the API can't attach its tables at startup, so its
-rollout fails and only the next push deploys it. A running API whose role is missing
-has its MetaTables requests refused; they succeed from the next request after the
-grant, with no redeployment.
+A declaration the API refuses fails the Job with `BranchAccessRefused` after the
+migration itself is applied. Both succeed on the next run after the grant.
 
 The `resync-calendars` Job is not part of a rollout. Without its role, a run of it
 fails and nothing else is affected.
 
-**Where the namespace exists.** `mainsequence.markets` predates roles in the
-development and Production Environments, so no migration creates it there. When
-roles arrived, an Organization admin granted it a first owner, and the old Team
-Writer binding became `editor` for every member of that Team, `markets-api`
-included. The owner keeps the Job's `editor` and lowers the API: grant the API's
-workload User `data_writer`, then take it out of the Team that holds `editor`.
-
-**In a new Environment.** Nobody creates the namespace before the push. The first
-`migrate-markets` run registers the tables, which creates `mainsequence.markets` and
-grants the Job `editor`. The people who manage the Job then manage the namespace's
-access: they grant `markets-api` `data_writer`, and `owner` to themselves or to a
-Team they belong to, so the namespace keeps an owner when the Job is recreated. The
-API's first rollout there fails at startup because it has no role yet; push again
-after the grant.
-
-**When the platform recreates the Job or the release**, its new workload User has no
-role. With direct bindings, an owner grants the role again; with a Team that holds
-the role, add the new workload User to the Team. The Job can then be run again, but a
-blocked API rollout resumes only with the next push to the branch.
-
 **Consumers.** An application that uses the ms-markets tables gets its roles in each
-Environment from an owner of `mainsequence.markets`:
+Environment from an owner of `mainsequence.markets`, who grants them to the
+application's code repository branch
+(`grant_role(branch_uid, role, principal_kind="branch")`), never to its workload Users
+or to a Team that contains them. Teams are for people and branches are for workloads:
+a recreated workload gets a new User, and its branch stays the same. A branch holds one
+role per namespace or table, the strongest its workloads need:
 
 | Consumer workload | Role |
 | --- | --- |
